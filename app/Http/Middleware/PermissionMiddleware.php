@@ -16,6 +16,10 @@ class PermissionMiddleware
             return $next($request);
         }
 
+        if (!auth()->check()) {
+            return redirect()->guest(route('login'));
+        }
+
         // Check if module is in maintenance mode
         if (!module_active($module)) {
             // superadmin can still access maintenance modules

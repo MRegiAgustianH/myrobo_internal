@@ -8,6 +8,8 @@ use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 
 class DatabaseSeeder extends Seeder
 {
+    use TolakDiProduction;
+
     use WithoutModelEvents;
 
     /**
@@ -15,6 +17,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->tolakDiProduction();
+
         $this->call([
             CabangSeeder::class,
             SekolahSeeder::class,

@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Jadwal extends Model
 {
+    use \App\Models\Concerns\CatatAktivitas;
+
     protected $table = 'jadwals';
     protected $fillable = [
         'cabang_id',
@@ -96,8 +98,11 @@ class Jadwal extends Model
             return $tarifSpesifik;
         }
 
-        return TarifGaji::where('jenis_jadwal', 'home_private')
+        // tarif standar home private: milik cabang jadwal ini, atau tarif lama tanpa cabang
+        return (int) (TarifGaji::where('jenis_jadwal', 'home_private')
             ->whereNull('home_private_id')
-            ->value('tarif') ?? 0;
+            ->where(fn ($q) => $q->where('cabang_id', $this->cabang_id)->orWhereNull('cabang_id'))
+            ->orderByRaw('cabang_id IS NULL') // yang punya cabang didahulukan
+            ->value('tarif') ?? 0);
     }
 }

@@ -15,7 +15,7 @@ class InstrukturRaporTugasController extends Controller
 {
     public function index()
     {
-        $tugas = RaporTugas::with(['sekolah','semester'])
+        $tugas = RaporTugas::with(['sekolah','semester','materi'])
             ->withCount([
                 'rapors',
                 'rapors as rapors_selesai_count' => function ($q) {

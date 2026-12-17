@@ -72,7 +72,7 @@ Manajemen Kompetensi
 
         <form action="{{ route('kompetensi.destroy', $k->id) }}"
               method="POST"
-              onsubmit="return confirm('Hapus kompetensi ini?')">
+              data-konfirmasi-judul="Hapus kompetensi ini?" data-konfirmasi="Kompetensi yang masih punya indikator tidak bisa dihapus.">
             @csrf
             @method('DELETE')
             <button
@@ -135,7 +135,7 @@ Manajemen Kompetensi
 
                     <form action="{{ route('kompetensi.destroy', $k->id) }}"
                           method="POST"
-                          onsubmit="return confirm('Hapus kompetensi ini?')">
+                          data-konfirmasi-judul="Hapus kompetensi ini?" data-konfirmasi="Kompetensi yang masih punya indikator tidak bisa dihapus.">
                         @csrf
                         @method('DELETE')
                         <button

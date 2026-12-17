@@ -8,11 +8,15 @@ use Illuminate\Database\Seeder;
 
 class SemesterSeeder extends Seeder
 {
+    use TolakDiProduction;
+
     /**
      * Run the database seeds.
      */
     public function run(): void
     {
+        $this->tolakDiProduction();
+
         //
         Semester::create([
             'nama_semester' => "I"

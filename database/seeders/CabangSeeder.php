@@ -7,8 +7,12 @@ use Illuminate\Database\Seeder;
 
 class CabangSeeder extends Seeder
 {
+    use TolakDiProduction;
+
     public function run(): void
     {
+        $this->tolakDiProduction();
+
         Cabang::updateOrCreate(
             ['kode_cabang' => 'CJR001'],
             [

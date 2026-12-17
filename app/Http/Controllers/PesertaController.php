@@ -121,17 +121,25 @@ class PesertaController extends Controller
                 continue;
             }
 
-            Peserta::create([
+            // satu log ringkasan di bawah, bukan satu log per baris
+            \App\Models\ActivityLog::senyap(fn () => Peserta::create([
                 'sekolah_id'    => $sekolah->id,
                 'nama'          => $data['nama'],
                 'jenis_kelamin' => $data['jenis_kelamin'],
                 'kelas'         => $data['kelas'] ?: null,
                 'kontak'        => $data['kontak'] ?: null,
                 'status'        => 'aktif',
-            ]);
+            ]));
 
             $success++;
         }
+
+        \App\Models\ActivityLog::catat(
+            'data',
+            'import',
+            "Import {$success} peserta dari Excel ke {$sekolah->nama_sekolah}" . ($errors ? ', ' . count($errors) . ' baris gagal' : ''),
+            subject: $sekolah,
+        );
 
         if ($errors) {
             return back()->with([

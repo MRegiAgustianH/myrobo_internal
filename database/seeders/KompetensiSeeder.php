@@ -8,8 +8,12 @@ use App\Models\Kompetensi;
 
 class KompetensiSeeder extends Seeder
 {
+    use TolakDiProduction;
+
     public function run(): void
     {
+        $this->tolakDiProduction();
+
         $data = [
 
             'Maze Solving' => [

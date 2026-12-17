@@ -14,11 +14,13 @@ class RekapAbsensiExport implements FromView
         public ?string $tanggalMulai = null,
         public ?string $tanggalSelesai = null,
         public ?string $jenisPeserta = null,
+        public ?int $cabangId = null,
     ) {}
 
     public function view(): View
     {
-        $queryPeserta = Absensi::with(['peserta', 'homePrivate', 'jadwal.sekolah']);
+        $queryPeserta = Absensi::with(['peserta', 'homePrivate', 'jadwal.sekolah'])
+            ->when($this->cabangId, fn ($q) => $q->whereHas('jadwal', fn ($j) => $j->where('cabang_id', $this->cabangId)));
 
         if ($this->jenisPeserta === 'sekolah') {
             $queryPeserta->whereNotNull('peserta_id');
@@ -37,7 +39,8 @@ class RekapAbsensiExport implements FromView
         $absensis = $queryPeserta->orderBy('tanggal')->orderByRaw('COALESCE(peserta_id, home_private_id)')->get();
 
         // Absensi instruktur
-        $queryInstruktur = AbsensiInstruktur::with(['instruktur', 'jadwal.sekolah']);
+        $queryInstruktur = AbsensiInstruktur::with(['instruktur', 'jadwal.sekolah'])
+            ->when($this->cabangId, fn ($q) => $q->whereHas('jadwal', fn ($j) => $j->where('cabang_id', $this->cabangId)));
 
         if ($this->jenisPeserta === 'sekolah') {
             $queryInstruktur->whereHas('jadwal', fn($q) => $q->where('jenis_jadwal', 'sekolah'));

@@ -8,8 +8,8 @@ if (!function_exists('user_can')) {
         $user = auth()->user();
         if (!$user) return false;
 
-        // superadmin always has full access
-        if ($user->role === 'superadmin') return true;
+        // superadmin dan admin (role lama sebelum ada cabang) selalu punya akses penuh
+        if (in_array($user->role, ['superadmin', 'admin'], true)) return true;
 
         // map action to column
         $column = match($action) {
@@ -26,8 +26,9 @@ if (!function_exists('user_can')) {
             ->where('module', $module)
             ->first();
 
-        // if no permission record exists, fall back to true (backward compat)
-        return $perm ? $perm->$column : true;
+        // Tidak ada baris hak akses = ditolak. Hak akses default diisi oleh
+        // `php artisan myrobo:siapkan-produksi` (atau PermissionSeeder di lokal).
+        return $perm ? (bool) $perm->$column : false;
     }
 }
 if (!function_exists('module_active')) {

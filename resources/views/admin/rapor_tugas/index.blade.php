@@ -129,6 +129,21 @@
             </select>
         </div>
 
+        {{-- MATERI (berlaku untuk semua rapor di penugasan ini) --}}
+        <div>
+            <label class="text-xs font-medium text-gray-600 mb-1 flex items-center gap-1">
+                <i data-feather="book-open" class="w-3 h-3"></i> Materi
+            </label>
+            <select name="materi_id" required
+                class="w-full border rounded-lg px-3 py-2 text-sm
+                       {{ $errors->has('materi_id') ? 'border-red-400 bg-red-50' : '' }}">
+                <option value="">Pilih Materi</option>
+                @foreach(\App\Models\Materi::where('status', 'aktif')->orderBy('nama_materi')->get() as $m)
+                    <option value="{{ $m->id }}" @selected(old('materi_id') == $m->id)>{{ $m->nama_materi }}</option>
+                @endforeach
+            </select>
+        </div>
+
         {{-- INSTRUKTUR --}}
         <div>
             <label class="text-xs font-medium text-gray-600 mb-1 flex items-center gap-1">
@@ -183,7 +198,7 @@
                 {{ $t->sekolah->nama_sekolah }}
             </p>
             <p class="text-xs text-gray-500">
-                Semester {{ $t->semester->nama_semester }}
+                Semester {{ $t->semester->nama_semester }}@if($t->materi) · {{ $t->materi->nama_materi }}@endif
             </p>
         </div>
 
@@ -253,6 +268,7 @@
             <tr>
                 <th class="px-6 py-3 text-left">Sekolah</th>
                 <th class="px-6 py-3 text-center">Semester</th>
+                <th class="px-6 py-3 text-center">Materi</th>
                 <th class="px-6 py-3 text-center">Instruktur</th>
                 <th class="px-6 py-3 text-center">Rapor</th>
                 <th class="px-6 py-3 text-center">Status</th>
@@ -264,6 +280,7 @@
             <tr class="hover:bg-gray-50">
                 <td class="px-6 py-4 font-medium">{{ $t->sekolah->nama_sekolah }}</td>
                 <td class="px-6 py-4 text-center">{{ $t->semester->nama_semester }}</td>
+                <td class="px-6 py-4 text-center">{{ $t->materi?->nama_materi ?? '—' }}</td>
                 <td class="px-6 py-4 text-center">{{ $t->instruktur->name }}</td>
                 <td class="px-6 py-4 text-center">{{ $t->rapors_count }}</td>
                 <td class="px-6 py-4 text-center">

@@ -53,7 +53,7 @@ Indikator Kompetensi – {{ $kompetensi->nama_kompetensi }}
 
         <form action="{{ route('kompetensi.indikator.destroy', [$kompetensi->id, $i->id]) }}"
               method="POST"
-              onsubmit="return confirm('Hapus indikator ini?')">
+              data-konfirmasi="Hapus indikator ini?">
             @csrf
             @method('DELETE')
             <button
@@ -103,7 +103,7 @@ Indikator Kompetensi – {{ $kompetensi->nama_kompetensi }}
 
                     <form action="{{ route('kompetensi.indikator.destroy', [$kompetensi->id, $i->id]) }}"
                           method="POST"
-                          onsubmit="return confirm('Hapus indikator ini?')">
+                          data-konfirmasi="Hapus indikator ini?">
                         @csrf
                         @method('DELETE')
                         <button

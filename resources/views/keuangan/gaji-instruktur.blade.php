@@ -36,7 +36,7 @@ Gaji Instruktur
     </div>
 
     <div class="flex items-center gap-3">
-        @if(auth()->user()->isAdmin())
+        @if($bolehSetTarif)
         <div class="relative" id="gajiDropdownWrapper">
             <button
                 type="button"
@@ -156,6 +156,7 @@ Gaji Instruktur
                             <i data-feather="alert-circle" class="w-4 h-4"></i>
                             Tarif belum diset
                         </span>
+                        @include('keuangan.partials.tarif-kosong', ['tanpaTarif' => $i->tanpa_tarif])
                     @else
                         Rp {{ number_format($i->total_gaji, 0, ',', '.') }}
                     @endif
@@ -213,6 +214,7 @@ Gaji Instruktur
         <div class="text-right font-bold">
             @if(!$i->tarif_valid && $i->total_hadir > 0)
                 <span class="text-red-600 text-sm">Tarif belum diset</span>
+                @include('keuangan.partials.tarif-kosong', ['tanpaTarif' => $i->tanpa_tarif])
             @else
                 Rp {{ number_format($i->total_gaji,0,',','.') }}
             @endif
@@ -389,7 +391,7 @@ function closeModalBayar() {
                                 <select id="modalHomePrivate" name="home_private_id"
                                         class="appearance-none block w-full rounded-xl border-gray-300 bg-gray-50 py-3 pl-4 pr-10 text-gray-900 
                                             focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500 sm:text-sm transition-all shadow-sm">
-                                    <option value="">-- Pilih Peserta --</option>
+                                    <option value="">Semua peserta private (tarif standar)</option>
                                     @foreach($homePrivates as $hp)
                                         <option value="{{ $hp->id }}">{{ $hp->nama_peserta }}</option>
                                     @endforeach

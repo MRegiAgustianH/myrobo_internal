@@ -2,6 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
+/* sembunyikan elemen Alpine (modal) sebelum Alpine siap */
+[x-cloak] { display: none !important; }
+
 .btn-primary {
     background-color: #2563eb;
     color: white;

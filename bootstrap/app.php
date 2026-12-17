@@ -18,6 +18,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
+            'catat-unduhan' => \App\Http\Middleware\CatatUnduhan::class,
+        ]);
+
+        // Dijalankan setelah route model binding pada semua route web.
+        $middleware->web(append: [
+            \App\Http\Middleware\PastikanAksesData::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

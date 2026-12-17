@@ -23,10 +23,11 @@ class PermissionController extends Controller
     {
         $modules = array_keys(Permission::modules());
         $roles = array_keys(Permission::roles());
+        $perubahan = [];
 
         foreach ($roles as $role) {
             foreach ($modules as $module) {
-                Permission::updateOrCreate(
+                $perm = Permission::updateOrCreate(
                     ['role' => $role, 'module' => $module],
                     [
                         'can_create' => $request->boolean("{$role}.{$module}.can_create"),
@@ -35,7 +36,25 @@ class PermissionController extends Controller
                         'can_delete' => $request->boolean("{$role}.{$module}.can_delete"),
                     ]
                 );
+
+                foreach (array_keys($perm->getChanges()) as $kolom) {
+                    if (str_starts_with($kolom, 'can_')) {
+                        $perubahan["{$role}.{$module}.{$kolom}"] = [
+                            'dari' => ! $perm->$kolom,
+                            'ke'   => $perm->$kolom,
+                        ];
+                    }
+                }
             }
+        }
+
+        if ($perubahan) {
+            \App\Models\ActivityLog::catat(
+                'akses',
+                'diubah',
+                'Mengubah hak akses role (' . count($perubahan) . ' izin)',
+                perubahan: $perubahan,
+            );
         }
 
         return back()->with('success', 'Pengaturan hak akses berhasil disimpan.');

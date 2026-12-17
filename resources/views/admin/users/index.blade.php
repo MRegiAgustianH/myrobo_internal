@@ -209,10 +209,12 @@ function userForm(data = {}) {
                 <option value="superadmin" ${data.role === 'superadmin' ? 'selected' : ''}>Superadmin</option>
                 <option value="admin_cabang" ${data.role === 'admin_cabang' ? 'selected' : ''}>Admin Cabang</option>
                 @endif
+                ${data.role === 'admin' ? '<option value="admin" selected>Admin (lama, semua cabang)</option>' : ''}
                 <option value="instruktur" ${data.role === 'instruktur' ? 'selected' : ''}>Instruktur</option>
                 <option value="admin_sekolah" ${data.role === 'admin_sekolah' ? 'selected' : ''}>Admin Sekolah</option>
                 <option value="bendahara" ${data.role === 'bendahara' ? 'selected' : ''}>Bendahara</option>
                 <option value="sekretaris" ${data.role === 'sekretaris' ? 'selected' : ''}>Sekretaris</option>
+                <option value="manajer_inventaris" ${data.role === 'manajer_inventaris' ? 'selected' : ''}>Manajer Inventaris</option>
             </select>
         </div>
 
@@ -232,7 +234,7 @@ function userForm(data = {}) {
         </div>
 
         <div id="cabang-wrapper"
-             class="${data.role === 'admin_cabang' || data.role === 'instruktur' || data.role === 'bendahara' || data.role === 'sekretaris' ? '' : 'hidden'}">
+             class="${['admin', 'admin_cabang', 'instruktur', 'bendahara', 'sekretaris', 'manajer_inventaris'].includes(data.role) ? '' : 'hidden'}">
             <label class="block mb-1 font-medium">Cabang</label>
             @if(auth()->user()->role === 'superadmin')
             <select id="cabang_id"
@@ -278,7 +280,7 @@ function toggleSekolah() {
     }
 
     // Cabang: for admin_cabang, instruktur, bendahara, sekretaris (NOT superadmin)
-    if (role === 'admin_cabang' || role === 'instruktur' || role === 'bendahara' || role === 'sekretaris') {
+    if (['admin', 'admin_cabang', 'instruktur', 'bendahara', 'sekretaris', 'manajer_inventaris'].includes(role)) {
         cabangWrapper.classList.remove('hidden');
     } else {
         cabangWrapper.classList.add('hidden');

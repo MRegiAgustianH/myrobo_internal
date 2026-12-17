@@ -8,8 +8,12 @@ use Illuminate\Database\Seeder;
 
 class SekolahSeeder extends Seeder
 {
+    use TolakDiProduction;
+
     public function run(): void
     {
+        $this->tolakDiProduction();
+
         $data = [
             [
                 'nama_sekolah' => 'SMP Islam Al Azhar 20 Cianjur',

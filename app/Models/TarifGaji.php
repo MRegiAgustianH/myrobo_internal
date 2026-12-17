@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class TarifGaji extends Model
 {
+    use \App\Models\Concerns\CatatAktivitas;
+
     protected $fillable = [
         'cabang_id',
         'jenis_jadwal',

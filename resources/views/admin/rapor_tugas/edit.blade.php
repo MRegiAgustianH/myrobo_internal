@@ -72,6 +72,24 @@
 
         <div>
             <label class="text-xs font-medium text-gray-600 mb-1 flex items-center gap-1">
+                <i data-feather="book-open" class="w-3 h-3"></i> Materi
+            </label>
+            @if($materiTerkunci)
+                <div class="w-full border rounded-lg px-3 py-2 text-sm bg-gray-50 text-gray-700">{{ $raporTugas->materi?->nama_materi ?? '—' }}</div>
+                <p class="text-xs text-gray-500 mt-1">Tidak bisa diganti karena sudah ada rapor yang dinilai.</p>
+            @else
+                <select name="materi_id" class="w-full border rounded-lg px-3 py-2 text-sm">
+                    <option value="">{{ $raporTugas->materi_id ? '— tetap —' : 'Pilih Materi' }}</option>
+                    @foreach($materis as $m)
+                        <option value="{{ $m->id }}" @selected(old('materi_id', $raporTugas->materi_id) == $m->id)>{{ $m->nama_materi }}</option>
+                    @endforeach
+                </select>
+                <p class="text-xs text-gray-500 mt-1">Rapor yang belum dinilai ikut berganti materi.</p>
+            @endif
+        </div>
+
+        <div>
+            <label class="text-xs font-medium text-gray-600 mb-1 flex items-center gap-1">
                 <i data-feather="clock" class="w-3 h-3"></i> Deadline
             </label>
             <input type="date" name="deadline" value="{{ old('deadline', $raporTugas->deadline?->format('Y-m-d')) }}" class="w-full border rounded-lg px-3 py-2 text-sm">

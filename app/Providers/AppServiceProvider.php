@@ -2,7 +2,8 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\Facades\URL;
+use App\Listeners\CatatAktivitasLogin;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -20,10 +21,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
-    //     if (app()->environment('local')) {
-    //     URL::forceScheme('https');
-    // }
-    
+        Event::subscribe(CatatAktivitasLogin::class);
     }
 }

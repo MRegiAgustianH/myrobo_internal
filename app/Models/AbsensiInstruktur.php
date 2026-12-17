@@ -5,6 +5,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class AbsensiInstruktur extends Model
 {
+    use \App\Models\Concerns\CatatAktivitas;
+
     protected $fillable = [
         'jadwal_id',
         'instruktur_id',
@@ -25,5 +27,11 @@ class AbsensiInstruktur extends Model
     public function jadwal()
     {
         return $this->belongsTo(Jadwal::class);
+    }
+
+    public function labelAktivitas(): string
+    {
+        return ($this->instruktur?->name ?? 'instruktur #' . $this->instruktur_id)
+            . ', ' . optional($this->tanggal)->format('d/m/Y') . ' (' . $this->status . ')';
     }
 }

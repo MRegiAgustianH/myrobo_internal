@@ -8,8 +8,12 @@ use App\Models\IndikatorKompetensi;
 
 class IndikatorKompetensiSeeder extends Seeder
 {
+    use TolakDiProduction;
+
     public function run(): void
     {
+        $this->tolakDiProduction();
+
         $data = [
             'Mendeskripsikan bagian hardware & software' => [
                 'Merangkai blok rangkaian robot line tracing',

@@ -14,6 +14,7 @@ use App\Models\Keuangan;
 use Illuminate\Support\Facades\DB;
 use App\Exports\RekapPembayaranExport;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Support\Akses;
 
 class PembayaranController extends Controller
 {
@@ -142,14 +143,21 @@ class PembayaranController extends Controller
                 $isLunas = isset($data['status']);
                 $status  = $isLunas ? 'lunas' : 'belum';
 
-                // FIX #2: nominal dari sekolah, bukan hardcoded
+                // Pemilik data diambil dari database, bukan dari form, supaya
+                // pembayaran tidak bisa dicatat ke peserta / cabang lain.
                 if ($jenis === 'home_private') {
+                    $homePrivate = HomePrivate::find($id);
+                    abort_unless($homePrivate && Akses::bolehModel($homePrivate), 403, 'Peserta ini bukan milik cabang Anda.');
                     $default = 450000;
-                    $cabangId = $data['cabang_id'] ?? null;
+                    $cabangId = $homePrivate->cabang_id;
+                    $data['sekolah_id'] = null;
                 } else {
-                    $sekolah = Sekolah::find($data['sekolah_id'] ?? null);
+                    $peserta = Peserta::with('sekolah')->find($id);
+                    abort_unless($peserta && Akses::bolehModel($peserta), 403, 'Peserta ini bukan milik cabang Anda.');
+                    $sekolah = $peserta->sekolah;
                     $default = $sekolah?->nominal_pembayaran ?? 150000;
                     $cabangId = $sekolah?->cabang_id;
+                    $data['sekolah_id'] = $peserta->sekolah_id;
                 }
 
                 $inputJumlah = isset($data['jumlah']) ? (int) $data['jumlah'] : null;
@@ -213,9 +221,11 @@ class PembayaranController extends Controller
                         ]
                     );
                 } else {
+                    // per model (bukan query delete) supaya penghapusan tercatat di log
                     Keuangan::where('sumber_id', $pembayaran->id)
                         ->where('sumber_type', Pembayaran::class)
-                        ->delete();
+                        ->get()
+                        ->each->delete();
                 }
             }
         });
@@ -433,6 +443,8 @@ class PembayaranController extends Controller
             'periode'         => 'nullable|required_if:mode,periode|integer|min:1',
         ]);
 
+        $this->pastikanBolehInvoice($data);
+
         $query = Pembayaran::where('status', 'lunas')
             ->where('jenis_peserta', $data['jenis_peserta']);
 
@@ -476,6 +488,8 @@ class PembayaranController extends Controller
             'semester'        => 'nullable|required_if:mode,periode|in:ganjil,genap',
             'periode'         => 'nullable|required_if:mode,periode|integer|min:1',
         ]);
+
+        $this->pastikanBolehInvoice($data);
 
         $query = Pembayaran::where('status', 'lunas')
             ->where('jenis_peserta', $data['jenis_peserta']);
@@ -532,5 +546,17 @@ class PembayaranController extends Controller
             'label'       => $label,
             'total'       => $total,
         ])->stream('invoice-home-private-' . str_replace(' ', '-', strtolower($homePrivate->nama_peserta)) . '.pdf');
+    }
+    /** Invoice hanya untuk sekolah / home private di cabang (atau sekolah) milik user. */
+    private function pastikanBolehInvoice(array $data): void
+    {
+        if ($data['jenis_peserta'] === 'sekolah') {
+            Akses::sekolahDiminta($data['sekolah_id']);
+            return;
+        }
+
+        abort_if(auth()->user()->role === 'admin_sekolah', 403);
+        $homePrivate = HomePrivate::find($data['home_private_id']);
+        abort_if($homePrivate && ! Akses::bolehModel($homePrivate), 403, 'Data ini bukan milik cabang Anda.');
     }
 }

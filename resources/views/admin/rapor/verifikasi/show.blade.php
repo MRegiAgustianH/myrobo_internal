@@ -128,10 +128,36 @@
             Materi
         </p>
         <p class="font-medium text-gray-800 leading-relaxed">
-            {{ $rapor->materi }}
+            {{ $rapor->materiRef?->nama_materi ?? $rapor->tugas?->materi?->nama_materi ?? '—' }}
+            @if($rapor->formatLama() && $rapor->materi)<span class="block text-sm font-normal text-gray-600">{{ $rapor->materi }}</span>@endif
         </p>
     </div>
 
+    @if(! $rapor->formatLama())
+    {{-- PENILAIAN SKOR (format baru) --}}
+    @php $hasil = \App\Support\PenilaianRapor::hitung($rapor->skors); @endphp
+    <div>
+        @foreach(\App\Support\PenilaianRapor::perAspek($rapor) as $aspek => $daftar)
+        <p class="text-xs text-gray-500 mb-2 mt-4">{{ \App\Models\KomponenPenilaian::ASPEK[$aspek] ?? $aspek }}
+            · rata-rata <strong class="text-gray-800">{{ \App\Support\PenilaianRapor::angka($hasil[$aspek] ?? null) }}</strong></p>
+        <div class="border rounded-2xl divide-y">
+            @foreach($daftar as $s)
+            <div class="px-4 py-2.5 flex items-center justify-between gap-4">
+                <div>
+                    <p class="font-medium text-gray-800">{{ $s->nama }}</p>
+                    <p class="text-xs text-gray-500">{{ $s->keterangan }}</p>
+                </div>
+                <p class="text-lg font-semibold tabular-nums text-gray-900">{{ $s->skor }}</p>
+            </div>
+            @endforeach
+        </div>
+        @endforeach
+        <p class="mt-4 text-sm text-gray-700">
+            Nilai akhir: <strong class="tabular-nums">{{ \App\Support\PenilaianRapor::angka($hasil['akhir']) }}</strong>
+            · Predikat <strong>{{ $hasil['predikat'] ?? '—' }}</strong>
+        </p>
+    </div>
+    @else
     {{-- PENILAIAN --}}
     <div>
         <p class="text-xs text-gray-500 flex items-center gap-1 mb-4">
@@ -162,12 +188,13 @@
             @endforeach
         </div>
     </div>
+    @endif
 
     {{-- KESIMPULAN --}}
     <div>
         <p class="text-xs text-gray-500 flex items-center gap-1 mb-1">
             <i data-feather="file-text" class="w-3 h-3"></i>
-            Kesimpulan
+            Catatan instruktur
         </p>
         <p class="text-gray-800 leading-relaxed">
             {{ $rapor->kesimpulan ?? '-' }}
@@ -198,7 +225,7 @@
     {{-- APPROVE --}}
     <form method="POST"
           action="{{ route('admin.rapor.verifikasi.approve', $rapor->id) }}"
-          onsubmit="return confirm('Setujui rapor ini?')">
+          data-konfirmasi-judul="Setujui rapor ini?" data-konfirmasi="Setelah disetujui, rapor tidak bisa diubah instruktur dan siap dicetak." data-konfirmasi-tombol="Ya, setujui" data-konfirmasi-jenis="setuju">
         @csrf
         @method('PATCH')
 

@@ -6,130 +6,38 @@ Dashboard Superadmin - Monitoring Semua Cabang
 
 @section('content')
 
+@php
+    $periode = \Carbon\Carbon::create()->month((int) $bulan)->translatedFormat('F') . ' ' . $tahun;
+@endphp
+
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-    {{-- TOTAL CABANG --}}
-    <div class="bg-purple-50 rounded-xl p-4 sm:p-4 sm:p-5 shadow-sm border border-purple-100 hover:shadow-lg hover:border-purple-200 transition-all duration-300 group">
-        <div class="flex items-center justify-between gap-3">
-            <div class="min-w-0">
-                <p class="text-xs text-purple-600 font-medium uppercase tracking-wide mb-1">Total Cabang</p>
-                <p class="text-2xl font-bold text-purple-700 leading-tight">
-                    {{ $totalCabang }}
-                </p>
-            </div>
-            <div class="p-3 rounded-lg bg-purple-500 shadow-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
-                <i data-feather="grid" class="w-5 h-5 text-white"></i>
-            </div>
-        </div>
-    </div>
-
-    {{-- TOTAL SEKOLAH --}}
-    <div class="bg-teal-50 rounded-xl p-4 sm:p-5 shadow-sm border border-teal-100 hover:shadow-lg hover:border-teal-200 transition-all duration-300 group">
-        <div class="flex items-center justify-between gap-3">
-            <div>
-                <p class="text-xs text-teal-600 font-medium uppercase tracking-wide mb-1">Total Sekolah</p>
-                <p class="text-2xl font-bold text-teal-700 leading-tight">
-                    {{ $totalSekolah }}
-                </p>
-            </div>
-            <div class="p-3 rounded-lg bg-teal-500 shadow-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
-                <i data-feather="home" class="w-5 h-5 text-white"></i>
-            </div>
-        </div>
-    </div>
-
-    {{-- TOTAL PESERTA --}}
-    <div class="bg-blue-50 rounded-xl p-4 sm:p-5 shadow-sm border border-blue-100 hover:shadow-lg hover:border-blue-200 transition-all duration-300 group">
-        <div class="flex items-center justify-between gap-3">
-            <div>
-                <p class="text-xs text-blue-600 font-medium uppercase tracking-wide mb-1">Total Peserta</p>
-                <p class="text-2xl font-bold text-blue-700 leading-tight">
-                    {{ $totalPeserta }}
-                </p>
-            </div>
-            <div class="p-3 rounded-lg bg-blue-500 shadow-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
-                <i data-feather="users" class="w-5 h-5 text-white"></i>
-            </div>
-        </div>
-    </div>
-
-    {{-- TOTAL INSTRUKTUR --}}
-    <div class="bg-emerald-50 rounded-xl p-4 sm:p-5 shadow-sm border border-emerald-100 hover:shadow-lg hover:border-emerald-200 transition-all duration-300 group">
-        <div class="flex items-center justify-between gap-3">
-            <div>
-                <p class="text-xs text-emerald-600 font-medium uppercase tracking-wide mb-1">Total Instruktur</p>
-                <p class="text-2xl font-bold text-emerald-700 leading-tight">
-                    {{ $totalInstruktur }}
-                </p>
-            </div>
-            <div class="p-3 rounded-lg bg-emerald-500 shadow-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
-                <i data-feather="user-check" class="w-5 h-5 text-white"></i>
-            </div>
-        </div>
-    </div>
+    <x-stat-card label="Total Cabang" :value="$totalCabang" icon="grid" />
+    <x-stat-card label="Total Sekolah" :value="$totalSekolah" icon="home" />
+    <x-stat-card label="Total Peserta" :value="$totalPeserta" icon="users" />
+    <x-stat-card label="Total Instruktur" :value="$totalInstruktur" icon="user-check" />
 </div>
 
-<div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mb-8">
-    {{-- UANG MASUK --}}
-    <div class="bg-emerald-50 rounded-xl p-5 sm:p-6 shadow-sm border border-emerald-200 hover:shadow-xl hover:border-emerald-300 transition-all duration-300 group">
-        <div class="flex items-center justify-between mb-4">
-            <div>
-                <p class="text-xs text-emerald-600 font-semibold uppercase tracking-wide">
-                    Uang Masuk
-                </p>
-                <p class="text-[10px] text-emerald-500 mt-1">
-                    {{ \Carbon\Carbon::create()->month((int) $bulan)->translatedFormat('F') }} {{ $tahun }}
-                </p>
-            </div>
-            <div class="p-3 rounded-lg bg-emerald-500 shadow-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
-                <i data-feather="arrow-down" class="w-5 h-5 text-white"></i>
-            </div>
-        </div>
-        <p class="text-2xl md:text-3xl font-bold text-emerald-600">
-            Rp {{ number_format($uangMasuk, 0, ',', '.') }}
-        </p>
-    </div>
+<x-finance-summary :uang-masuk="$uangMasuk" :uang-keluar="$uangKeluar" :saldo="$saldo" :periode="$periode" />
 
-    {{-- UANG KELUAR --}}
-    <div class="bg-red-50 rounded-xl p-5 sm:p-6 shadow-sm border border-red-200 hover:shadow-xl hover:border-red-300 transition-all duration-300 group">
-        <div class="flex items-center justify-between mb-4">
-            <div>
-                <p class="text-xs text-red-600 font-semibold uppercase tracking-wide">
-                    Uang Keluar
-                </p>
-                <p class="text-[10px] text-red-500 mt-1">
-                    {{ \Carbon\Carbon::create()->month((int) $bulan)->translatedFormat('F') }} {{ $tahun }}
-                </p>
-            </div>
-            <div class="p-3 rounded-lg bg-red-500 shadow-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
-                <i data-feather="arrow-up" class="w-5 h-5 text-white"></i>
-            </div>
-        </div>
-        <p class="text-2xl md:text-3xl font-bold text-red-600">
-            Rp {{ number_format($uangKeluar, 0, ',', '.') }}
-        </p>
-    </div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 mb-6">
+    <x-grafik class="lg:col-span-2" judul="Arus kas 6 bulan terakhir" keterangan="Semua cabang"
+        :label="$grafikKas['label']" format="rupiah"
+        :seri="[['nama' => 'Kas masuk', 'data' => $grafikKas['masuk']], ['nama' => 'Kas keluar', 'data' => $grafikKas['keluar']]]" />
+    <x-meter-pembayaran :data="$meterBayar" />
+</div>
 
-    {{-- SALDO --}}
-    <div class="bg-blue-50 rounded-xl p-5 sm:p-6 shadow-sm border border-blue-200 hover:shadow-xl hover:border-blue-300 transition-all duration-300 group">
-        <div class="flex items-center justify-between mb-4">
-            <div>
-                <p class="text-xs text-blue-600 font-semibold uppercase tracking-wide">
-                    Saldo Bersih
-                </p>
-            </div>
-            <div class="p-3 rounded-lg bg-blue-500 shadow-lg group-hover:scale-110 transition-transform duration-300 shrink-0">
-                <i data-feather="dollar-sign" class="w-5 h-5 text-white"></i>
-            </div>
-        </div>
-        <p class="text-2xl md:text-3xl font-bold {{ $saldo >= 0 ? 'text-blue-600' : 'text-red-600' }}">
-            Rp {{ number_format($saldo, 0, ',', '.') }}
-        </p>
-    </div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mb-8">
+    <x-grafik judul="Tingkat kehadiran peserta" keterangan="Persentase hadir dari seluruh catatan absensi per bulan"
+        jenis="line" format="persen" :max="100" :label="$grafikHadir['label']"
+        :seri="[['nama' => 'Kehadiran', 'data' => $grafikHadir['persen']]]" />
+    <x-grafik judul="Kas masuk per cabang" :keterangan="now()->translatedFormat('F Y')"
+        jenis="barH" format="rupiah" :label="$grafikPerCabang['label']"
+        :seri="[['nama' => 'Kas masuk', 'data' => $grafikPerCabang['nilai']]]" />
 </div>
 
 <h3 class="text-base sm:text-lg font-semibold text-gray-700 mb-4">Monitoring per Cabang</h3>
 
-<div class="overflow-x-auto bg-white rounded-xl shadow">
+<div class="overflow-x-auto bg-white rounded-xl border border-gray-200 shadow-sm">
     <table class="w-full text-sm min-w-[640px]">
         <thead class="bg-gray-50 border-b">
             <tr class="text-gray-600 uppercase text-xs tracking-wider">

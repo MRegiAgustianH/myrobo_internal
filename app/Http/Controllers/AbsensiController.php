@@ -12,6 +12,7 @@ use App\Models\PesertaHomePrivate;
 use App\Models\Sekolah;
 use App\Models\Cabang;
 use App\Models\User;
+use App\Support\Akses;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\RekapAbsensiExport;
@@ -42,7 +43,7 @@ class AbsensiController extends Controller
             ->where('status', 'aktif')
             ->get();
 
-        $absensiMap = Absensi::where('jadwal_id', $jadwal->id)
+        $absensiMap = Absensi::with('pengisi:id,name')->where('jadwal_id', $jadwal->id)
             ->whereNotNull('peserta_id')
             ->get()
             ->keyBy('peserta_id');
@@ -55,7 +56,7 @@ class AbsensiController extends Controller
 
         $pesertas = HomePrivate::where('id', $jadwal->home_private_id)->get();
 
-        $absensiMap = Absensi::where('jadwal_id', $jadwal->id)
+        $absensiMap = Absensi::with('pengisi:id,name')->where('jadwal_id', $jadwal->id)
             ->whereNotNull('home_private_id')
             ->get()
             ->keyBy('home_private_id');
@@ -103,9 +104,24 @@ class AbsensiController extends Controller
 
         $tanggal = $jadwal->tanggal_mulai;
 
+        // Hanya peserta yang memang terdaftar di sekolah / cabang jadwal ini yang boleh diabsen
+        $idSah = $jadwal->jenis_jadwal === 'sekolah'
+            ? Peserta::where('sekolah_id', $jadwal->sekolah_id)->pluck('id')->all()
+            : HomePrivate::when($jadwal->cabang_id, fn ($q) => $q->where('cabang_id', $jadwal->cabang_id))->pluck('id')->all();
+
         foreach ($request->absensi ?? [] as $key => $data) {
 
-            $status = $data['status'] ?? 'alfa';
+            if (! in_array((int) $key, $idSah, true)) {
+                continue;
+            }
+
+            // Peserta yang tidak dicentang dibiarkan apa adanya (dulu otomatis jadi "alfa",
+            // sehingga menimpa isian instruktur lain yang mengajar di sesi yang sama).
+            if (empty($data['status'])) {
+                continue;
+            }
+
+            $status = $data['status'];
 
             // ===============================
             // SEKOLAH
@@ -122,6 +138,7 @@ class AbsensiController extends Controller
                         'status'           => $status,
                         'keterangan'       => $data['keterangan'] ?? null,
                         'home_private_id'  => null,
+                        'diisi_oleh'       => auth()->id(),
                     ]
                 );
 
@@ -141,6 +158,7 @@ class AbsensiController extends Controller
                         'status'       => $status,
                         'keterangan'   => $data['keterangan'] ?? null,
                         'peserta_id'   => null,
+                        'diisi_oleh'   => auth()->id(),
                     ]
                 );
             }
@@ -160,21 +178,13 @@ class AbsensiController extends Controller
         // DATA SEKOLAH UNTUK FILTER
         // ===============================
         $cabangs = Cabang::orderBy('nama_cabang')->get();
-        $cabangId = null;
+        $cabangId = $user->role === 'admin_sekolah' ? null : Akses::cabangFilter($request->cabang_id);
+        $sekolahId = Akses::sekolahDiminta($request->sekolah_id);
 
-        if ($user->role === 'superadmin') {
-            $cabangId = $request->cabang_id;
-        } elseif ($user->role === 'admin_cabang' || $user->role === 'bendahara' || $user->role === 'sekretaris') {
-            $cabangId = $user->cabang_id;
-        }
-
-        if (in_array($user->role, ['superadmin', 'admin', 'admin_cabang']) || $user->role === 'sekretaris' || $user->role === 'superadmin' || $user->role === 'admin_cabang' || $user->role === 'bendahara') {
-            $sekolahQuery = Sekolah::orderBy('nama_sekolah');
-            if ($cabangId) {
-                $sekolahQuery->where('cabang_id', $cabangId);
-            }
-            $sekolahs = $sekolahQuery->get();
-            $sekolahId = $request->sekolah_id;
+        if ($user->role !== 'admin_sekolah') {
+            $sekolahs = Sekolah::orderBy('nama_sekolah')
+                ->when($cabangId, fn ($q) => $q->where('cabang_id', $cabangId))
+                ->get();
         } else {
             // admin sekolah Ã¢â€ â€™ terkunci
             $sekolahs = Sekolah::where('id', $user->sekolah_id)->get();
@@ -312,9 +322,23 @@ class AbsensiController extends Controller
         return back()->with('success', 'Absensi peserta berhasil dihapus.');
     }
 
+    public function exportRekapExcel(Request $request)
+    {
+        $export = new RekapAbsensiExport(
+            sekolahId: Akses::sekolahDiminta($request->sekolah_id),
+            tanggalMulai: $request->tanggal_mulai,
+            tanggalSelesai: $request->tanggal_selesai,
+            jenisPeserta: $request->jenis_peserta,
+            cabangId: auth()->user()->role === 'admin_sekolah' ? null : Akses::cabangFilter($request->cabang_id),
+        );
+
+        return Excel::download($export, 'rekap-absensi.xlsx');
+    }
+
     public function exportRekapPdf(Request $request)
     {
-        $sekolahId      = $request->sekolah_id;
+        $sekolahId      = Akses::sekolahDiminta($request->sekolah_id);
+        $cabangId       = auth()->user()->role === 'admin_sekolah' ? null : Akses::cabangFilter($request->cabang_id);
         $tanggalMulai   = $request->tanggal_mulai;
         $tanggalSelesai = $request->tanggal_selesai;
 
@@ -324,6 +348,7 @@ class AbsensiController extends Controller
                     $j->where('sekolah_id', $sekolahId);
                 });
             })
+            ->when($cabangId, fn ($q) => $q->whereHas('jadwal', fn ($j) => $j->where('cabang_id', $cabangId)))
             ->when($tanggalMulai && $tanggalSelesai, function ($q) use ($tanggalMulai, $tanggalSelesai) {
                 $q->whereBetween('tanggal', [
                     $tanggalMulai,

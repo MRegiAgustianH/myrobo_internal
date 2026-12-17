@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Rapor extends Model
 {
+    use \App\Models\Concerns\CatatAktivitas;
+
     protected $fillable = [
         'rapor_tugas_id',
         'sekolah_id',
@@ -18,6 +20,28 @@ class Rapor extends Model
         'kesimpulan',
         'status',
     ];
+
+    /** Format baru: skor 0–100 per komponen. Format lama: C/B/SB per indikator kompetensi. */
+    public const FORMAT_SKOR = 'skor';
+    public const FORMAT_KOMPETENSI = 'kompetensi';
+
+    protected $attributes = [
+        'format' => self::FORMAT_SKOR,
+    ];
+
+    protected $casts = [
+        'nilai_angka' => 'float',
+    ];
+
+    public function skors()
+    {
+        return $this->hasMany(RaporSkor::class);
+    }
+
+    public function formatLama(): bool
+    {
+        return $this->format === self::FORMAT_KOMPETENSI;
+    }
 
     public function tugas()
     {

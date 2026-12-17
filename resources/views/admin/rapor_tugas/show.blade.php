@@ -67,6 +67,30 @@
             </p>
         </div>
 
+        <div>
+            <p class="text-xs text-gray-500 flex items-center gap-1">
+                <i data-feather="book-open" class="w-3 h-3"></i>
+                Materi
+            </p>
+            <p class="font-semibold text-gray-800">
+                {{ $raporTugas->materi?->nama_materi ?? 'Belum ditetapkan (dipilih per anak)' }}
+            </p>
+        </div>
+
+        <div class="sm:col-span-2">
+            <p class="text-xs text-gray-500 flex items-center gap-1">
+                <i data-feather="file-text" class="w-3 h-3"></i>
+                Template rapor
+            </p>
+            <p class="font-semibold text-gray-800">
+                {{ $template->exists ? \App\Http\Controllers\RaporTemplateController::namaKombinasi($template->cabang_id, $template->materi_id) : 'Tampilan rapor semula' }}
+                @if(user_can('template-rapor', 'read'))
+                <a href="{{ route('rapor-template.edit', array_filter(['cabang_id' => \App\Support\Akses::tanpaBatas() ? $raporTugas->cabang_id : null, 'materi_id' => $raporTugas->materi_id])) }}"
+                   class="ml-2 text-xs font-normal text-gray-600 hover:text-gray-900 underline decoration-dotted">Atur &amp; pratinjau</a>
+                @endif
+            </p>
+        </div>
+
     </div>
 
     <div class="px-6 pb-6 flex flex-wrap gap-3 text-xs">

@@ -146,72 +146,25 @@ class KeuanganController extends Controller
         $user = auth()->user();
 
         // ===============================
-        // QUERY INSTRUKTUR (SCOPE CABANG)
+        // INSTRUKTUR (hanya cabang sendiri, kecuali superadmin/admin)
         // ===============================
-        $instrukturQuery = User::where('role', 'instruktur');
+        $cabangId = \App\Support\Akses::cabangFilter($request->cabang_id);
 
-        // admin sekolah hanya lihat instruktur cabangnya
-        if ($user->isAdminSekolah()) {
-            $instrukturQuery->where('sekolah_id', $user->sekolah_id);
-        }
+        $instrukturs = User::where('role', 'instruktur')
+            ->when($cabangId, fn ($q) => $q->where('cabang_id', $cabangId))
+            ->orderBy('name')
+            ->get()
+            ->map(function ($instruktur) use ($bulan, $tahun) {
+                $gaji = \App\Support\HitungGaji::untuk($instruktur, (int) $bulan, (int) $tahun);
 
-        $instrukturs = $instrukturQuery->get()
-        ->map(function ($instruktur) use ($bulan, $tahun) {
+                $instruktur->total_hadir = $gaji['total_hadir'];
+                $instruktur->total_gaji  = $gaji['total_gaji'];
+                $instruktur->tarif_valid = $gaji['tarif_valid'];
+                $instruktur->rincian     = $gaji['rincian'];
+                $instruktur->tanpa_tarif = $gaji['tanpa_tarif'];
 
-            $absensis = AbsensiInstruktur::with('jadwal')
-                ->where('instruktur_id', $instruktur->id)
-                ->where('status', 'hadir')
-                ->whereMonth('tanggal', $bulan)
-                ->whereYear('tanggal', $tahun)
-                ->get();
-
-            $totalGaji = 0;
-            $adaTarifKosong = false;
-
-            $rincian = [];
-            
-            foreach ($absensis as $absen) {
-                // Tarif sekarang spesifik per sekolah/home private
-                $tarif = $absen->jadwal->tarifInstruktur();
-
-                if ($tarif === 0) {
-                    $adaTarifKosong = true;
-                }
-
-                $totalGaji += $tarif;
-
-                // Buat key untuk grouping rincian
-                // Contoh: "Sekolah (SDN 1)" atau "Home Private (Budi)"
-                if ($absen->jadwal->jenis_jadwal === 'sekolah') {
-                    $nama = $absen->jadwal->sekolah->nama_sekolah ?? 'Sekolah';
-                    $key  = "Sekolah: $nama";
-                } else {
-                    $nama = $absen->jadwal->homePrivate->nama_peserta ?? 'Home Private';
-                    $key  = "Private: $nama";
-                }
-
-                if (!isset($rincian[$key])) {
-                    $rincian[$key] = ['count' => 0, 'subtotal' => 0];
-                }
-                $rincian[$key]['count']++;
-                $rincian[$key]['subtotal'] += $tarif;
-            }
-
-            // Format rincian menjadi string untuk view
-            // Contoh strings: ["Sekolah: SDN 1 (2x) = Rp 300.000", ...]
-            $rincianStrings = [];
-            foreach ($rincian as $k => $v) {
-                $sub = number_format($v['subtotal'], 0, ',', '.');
-                $rincianStrings[] = "$k ({$v['count']}x) : Rp $sub";
-            }
-
-            $instruktur->total_hadir = $absensis->count();
-            $instruktur->total_gaji  = $totalGaji;
-            $instruktur->tarif_valid = !$adaTarifKosong;
-            $instruktur->rincian     = $rincianStrings; // Array of strings
-
-            return $instruktur;
-        });
+                return $instruktur;
+            });
 
 
         // ===============================
@@ -229,26 +182,27 @@ class KeuanganController extends Controller
         // ===============================
         // DATA UNTUK MODAL SET GAJI
         // ===============================
-        // admin pusat -> semua
-        // admin sekolah -> hanya cabangnya
-        $sekolahQuery = Sekolah::orderBy('nama_sekolah');
-        $homePrivateQuery = HomePrivate::orderBy('nama_peserta');
-
-        if ($user->isAdminSekolah()) {
-            $sekolahQuery->where('id', $user->sekolah_id);
-            $homePrivateQuery->where('sekolah_id', $user->sekolah_id);
-        }
-
-        $sekolahs = $sekolahQuery->get();
-        $homePrivates = $homePrivateQuery->get();
+        // superadmin/admin -> semua cabang; admin cabang -> hanya cabangnya
+        $sekolahs = Sekolah::orderBy('nama_sekolah')
+            ->when($cabangId, fn ($q) => $q->where('cabang_id', $cabangId))
+            ->get();
+        $homePrivates = HomePrivate::orderBy('nama_peserta')
+            ->when($cabangId, fn ($q) => $q->where('cabang_id', $cabangId))
+            ->get();
 
         // ===============================
         // MAP TARIF (AUTO LOAD KE MODAL)
         // ===============================
-        $tarifMap = TarifGaji::all()
+        $tarifMap = TarifGaji::query()
+            ->when($cabangId, fn ($q) => $q->where(fn ($w) => $w->where('cabang_id', $cabangId)->orWhereNull('cabang_id')))
+            ->get()
             ->keyBy(fn ($t) =>
                 $t->jenis_jadwal.'-'.$t->sekolah_id.'-'.$t->home_private_id
             );
+
+        // Tombol "Set Gaji" untuk yang berhak mengatur tarif (sebelumnya hanya role "admin" lama)
+        $bolehSetTarif = in_array($user->role, ['superadmin', 'admin', 'admin_cabang'], true)
+            && user_can('tarif-gaji', 'create');
 
         return view('keuangan.gaji-instruktur', compact(
             'instrukturs',
@@ -258,7 +212,8 @@ class KeuanganController extends Controller
             'sudahDibayarIds',
             'sekolahs',
             'homePrivates',
-            'tarifMap'
+            'tarifMap',
+            'bolehSetTarif'
         ));
     }
 
@@ -278,53 +233,54 @@ class KeuanganController extends Controller
 
         $periode = sprintf('%04d-%02d', $request->tahun, $request->bulan);
 
-        // ===============================
-        // CEK SUDAH DIBAYAR?
-        // ===============================
-        $sudahDibayar = Keuangan::where([
-            'tipe'        => 'keluar',
-            'kategori'    => 'Gaji Instruktur',
-            'sumber_id'   => $request->instruktur_id,
-            'sumber_type' => User::class,
-            'periode'     => $periode,
-        ])->exists();
+        $instruktur = User::where('role', 'instruktur')->findOrFail($request->instruktur_id);
+        abort_unless(\App\Support\Akses::bolehModel($instruktur), 403, 'Instruktur ini bukan dari cabang Anda.');
 
-        if ($sudahDibayar) {
-            return back()->with('error', 'Gaji instruktur untuk periode ini sudah dibayarkan.');
-        }
+        $hasil = DB::transaction(function () use ($instruktur, $request, $periode) {
+            // Kunci baris instruktur: klik ganda / dua admin bersamaan menunggu di sini,
+            // lalu cek "sudah dibayar" dijalankan ulang setelah giliran mereka tiba.
+            User::whereKey($instruktur->id)->lockForUpdate()->first();
 
-        DB::transaction(function () use ($request, $periode) {
+            $sudahDibayar = Keuangan::where([
+                'tipe'        => 'keluar',
+                'kategori'    => 'Gaji Instruktur',
+                'sumber_id'   => $instruktur->id,
+                'sumber_type' => User::class,
+                'periode'     => $periode,
+            ])->exists();
 
-            $absensis = AbsensiInstruktur::with('jadwal')
-                ->where('instruktur_id', $request->instruktur_id)
-                ->where('status', 'hadir')
-                ->whereMonth('tanggal', $request->bulan)
-                ->whereYear('tanggal', $request->tahun)
-                ->get();
+            if ($sudahDibayar) {
+                return 'Gaji instruktur untuk periode ini sudah dibayarkan.';
+            }
 
-            $totalGaji = 0;
-            $detail = [];
+            $gaji = \App\Support\HitungGaji::untuk($instruktur, (int) $request->bulan, (int) $request->tahun);
 
-            foreach ($absensis as $absen) {
-                $tarif = $absen->jadwal->tarifInstruktur();
-                $totalGaji += $tarif;
-
-                $detail[] = "{$absen->jadwal->jenis_jadwal}: Rp".number_format($tarif);
+            if (! $gaji['tarif_valid']) {
+                return 'Ada sesi yang tarifnya belum diatur. Atur tarif dulu sebelum membayar.';
+            }
+            if ($gaji['total_gaji'] <= 0) {
+                return 'Tidak ada sesi yang perlu dibayar pada periode ini.';
             }
 
             Keuangan::create([
+                'cabang_id'   => $instruktur->cabang_id,
                 'tanggal'     => now(),
                 'tipe'        => 'keluar',
                 'kategori'    => 'Gaji Instruktur',
                 'periode'     => $periode,
-                'deskripsi'   => "Gaji {$absensis->count()} pertemuan ({$periode})",
-                'jumlah'      => $totalGaji,
-                'sekolah_id'  => auth()->user()->sekolah_id,
-                'sumber_id'   => $request->instruktur_id,
+                'deskripsi'   => "Gaji {$instruktur->name}: {$gaji['total_hadir']} pertemuan ({$periode})"
+                    . ($gaji['sesi_dibagi'] ? ", {$gaji['sesi_dibagi']} sesi dibagi rata" : ''),
+                'jumlah'      => $gaji['total_gaji'],
+                'sumber_id'   => $instruktur->id,
                 'sumber_type' => User::class,
             ]);
+
+            return null;
         });
 
+        if ($hasil !== null) {
+            return back()->with('error', $hasil);
+        }
 
         return back()->with('success', 'Gaji instruktur berhasil dibayarkan');
     }

@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Cabang extends Model
 {
+    use \App\Models\Concerns\CatatAktivitas;
+
     use HasFactory;
 
     protected $fillable = [

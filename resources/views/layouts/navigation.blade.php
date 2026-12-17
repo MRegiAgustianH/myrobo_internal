@@ -160,6 +160,30 @@
             <i data-feather="dollar-sign" class="w-4 h-4"></i>
             Rekap Pembayaran
         </a>
+
+        <a href="{{ route('rapor-template.edit') }}" data-module="template-rapor"
+           class="{{ $menuClass }} mt-1 {{ request()->routeIs('rapor-template.*') ? $active : $hover }}">
+            <i data-feather="file-text" class="w-4 h-4"></i>
+            Template Rapor
+        </a>
+
+        <a href="{{ route('log-aktivitas.index') }}"
+           class="{{ $menuClass }} mt-1 {{ request()->routeIs('log-aktivitas.*') ? $active : $hover }}">
+            <i data-feather="list" class="w-4 h-4"></i>
+            Log Aktivitas
+        </a>
+    </div>
+
+    <div>
+        <p class="text-[11px] uppercase tracking-wider text-gray-700 mb-2 px-3">
+            Inventaris
+        </p>
+
+        <a href="{{ route('aset.index') }}" data-module="aset"
+           class="{{ $menuClass }} {{ request()->routeIs('aset.*') ? $active : $hover }}">
+            <i data-feather="box" class="w-4 h-4"></i>
+            Data Aset
+        </a>
     </div>
 
     @endif
@@ -324,6 +348,35 @@
             <i data-feather="bar-chart-2" class="w-4 h-4"></i>
             Penugasan Rapor
         </a>
+
+        <a href="{{ route('rapor-template.edit') }}" data-module="template-rapor"
+           class="{{ $menuClass }} mt-1 {{ request()->routeIs('rapor-template.*') ? $active : $hover }}">
+            <i data-feather="file-text" class="w-4 h-4"></i>
+            Template Rapor
+        </a>
+    </div>
+
+    @endif
+
+    {{-- ================= MANAJER INVENTARIS ================= --}}
+    @if(Auth::user()->role === 'manajer_inventaris')
+
+    <div>
+        <p class="text-[11px] uppercase tracking-wider text-gray-700 mb-2 px-3">
+            Inventaris
+        </p>
+
+        <a href="{{ route('dashboard') }}"
+           class="{{ $menuClass }} {{ request()->routeIs('dashboard') ? $active : $hover }}">
+            <i data-feather="home" class="w-4 h-4"></i>
+            Dashboard
+        </a>
+
+        <a href="{{ route('aset.index') }}" data-module="aset"
+           class="{{ $menuClass }} mt-1 {{ request()->routeIs('aset.*') ? $active : $hover }}">
+            <i data-feather="box" class="w-4 h-4"></i>
+            Data Aset
+        </a>
     </div>
 
     @endif
@@ -344,8 +397,8 @@
                 <p class="font-semibold truncate">
                     {{ Auth::user()->name }}
                 </p>
-                <p class="text-[11px] capitalize text-gray-600">
-                    {{ Auth::user()->role }}
+                <p class="text-[11px] text-gray-600">
+                    {{ \App\Models\Permission::roles()[Auth::user()->role] ?? ucfirst(str_replace('_', ' ', Auth::user()->role)) }}
                 </p>
             </div>
         </div>

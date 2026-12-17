@@ -8,8 +8,12 @@ use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
+    use TolakDiProduction;
+
     public function run(): void
     {
+        $this->tolakDiProduction();
+
         // SUPERADMIN
         User::updateOrCreate(
             ['email' => 'superadmin@myrobo.id'],

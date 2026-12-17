@@ -42,13 +42,15 @@ class InstrukturRaporController extends Controller
             ->where('peserta_id', $peserta->id)
             ->firstOrFail();
 
-        // Materi master
-        $materis = Materi::orderBy('nama_materi')->get();
+        // Materi ditetapkan di penugasan: instruktur tidak memilih per anak
+        $materiTerkunci = $raporTugas->materi;
+        $materis = $materiTerkunci ? collect([$materiTerkunci]) : Materi::orderBy('nama_materi')->get();
+        $materiId = $materiTerkunci?->id ?? $rapor->materi_id;
 
-        // Kompetensi (jika materi sudah dipilih sebelumnya)
+        // Kompetensi materi tersebut
         $kompetensis = [];
-        if ($rapor->materi_id) {
-            $kompetensis = Materi::find($rapor->materi_id)
+        if ($materiId) {
+            $kompetensis = Materi::find($materiId)
                 ?->kompetensis()
                 ->with('indikatorKompetensis')
                 ->get() ?? [];
@@ -60,6 +62,7 @@ class InstrukturRaporController extends Controller
             'rapor'       => $rapor,
             'materis'     => $materis,
             'kompetensis' => $kompetensis,
+            'materiTerkunci' => $materiTerkunci,
             'readonly'    => false, // instruktur boleh isi
         ]);
     }
@@ -74,13 +77,24 @@ class InstrukturRaporController extends Controller
     public function store(Request $request,RaporTugas $raporTugas,Peserta $peserta) {
         abort_if($raporTugas->instruktur_id !== auth()->id(), 403);
 
+        abort_if($peserta->sekolah_id !== $raporTugas->sekolah_id, 404);
+        abort_if(
+            Rapor::where('rapor_tugas_id', $raporTugas->id)->where('peserta_id', $peserta->id)->where('status', 'approved')->exists(),
+            403,
+            'Rapor sudah disetujui dan tidak dapat diubah'
+        );
+
+        // materi dari penugasan menang atas isian form
+        if ($raporTugas->materi_id) {
+            $request->merge(['materi_id' => $raporTugas->materi_id]);
+        }
+
         $request->validate([
             'materi_id'   => 'required|exists:materis,id',
-            'materi'      => 'required|string',
-            'nilai_akhir' => 'required|in:A,B,C',
-            'nilai'       => 'required|array',
-            'nilai.*'     => 'required|in:C,B,SB',
-            'kesimpulan'  => 'nullable|string',
+            'skor'        => 'required|array',
+            'kesimpulan'  => 'nullable|string|max:2000',
+        ], [
+            'skor.required' => 'Isi skor semua komponen penilaian.',
         ]);
 
         DB::transaction(function () use ($request, $raporTugas, $peserta) {
@@ -97,25 +111,15 @@ class InstrukturRaporController extends Controller
                     'sekolah_id'  => $raporTugas->sekolah_id,
                     'semester_id' => $raporTugas->semester_id,
                     'materi_id'   => $request->materi_id,
-                    'materi'      => $request->materi,
-                    'nilai_akhir' => $request->nilai_akhir,
                     'kesimpulan'  => $request->kesimpulan,
-                    'status'      => 'submitted', 
+                    'status'      => 'submitted',
                 ]
             );
 
             /** =============================
-             * 2️⃣ RESET NILAI LAMA
+             * 2️⃣ SKOR → nilai akhir & predikat dihitung otomatis
              * ============================= */
-            $rapor->nilaiRapors()->delete();
-
-            foreach ($request->nilai as $indikatorId => $nilai) {
-                NilaiRapor::create([
-                    'rapor_id'                => $rapor->id,
-                    'indikator_kompetensi_id' => $indikatorId,
-                    'nilai'                   => $nilai,
-                ]);
-            }
+            \App\Support\PenilaianRapor::simpan($rapor, $request->input('skor', []));
 
             /** =============================
              * 3️⃣ UPDATE STATUS TUGAS

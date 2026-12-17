@@ -37,47 +37,66 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'role:superadmin,admin,admin_cabang'])->group(function () {
-    Route::resource('sekolah', SekolahController::class)->middleware(['permission:sekolah,read']);
+    Route::resource('sekolah', SekolahController::class)->only(['index', 'store', 'update', 'destroy'])->middleware(['permission:sekolah,read']);
 
-    Route::resource('cabang', CabangController::class);
+    Route::get('/sekolah/{sekolah}/peserta', [PesertaController::class, 'bySekolah'])
+    ->name('peserta.bySekolah');
+});
+
+// ================= TEMPLATE RAPOR (per cabang) =================
+Route::middleware(['auth', 'role:superadmin,admin,admin_cabang,sekretaris'])->group(function () {
+    Route::get('/template-rapor', [\App\Http\Controllers\RaporTemplateController::class, 'edit'])
+        ->name('rapor-template.edit')->middleware('permission:template-rapor,read');
+    Route::put('/template-rapor', [\App\Http\Controllers\RaporTemplateController::class, 'update'])
+        ->name('rapor-template.update')->middleware('permission:template-rapor,update');
+    // hapus = kembali memakai template yang lebih umum (bukan menghapus data rapor)
+    Route::delete('/template-rapor', [\App\Http\Controllers\RaporTemplateController::class, 'destroy'])
+        ->name('rapor-template.destroy')->middleware('permission:template-rapor,update');
+    Route::get('/template-rapor/pratinjau', [\App\Http\Controllers\RaporTemplateController::class, 'pratinjau'])
+        ->name('rapor-template.pratinjau')->middleware('permission:template-rapor,read');
+});
+
+// Komponen penilaian rapor: satu daftar untuk semua cabang → hanya superadmin & admin
+Route::middleware(['auth', 'role:superadmin,admin'])->group(function () {
+    Route::post('/komponen-penilaian', [\App\Http\Controllers\KomponenPenilaianController::class, 'store'])->name('komponen-penilaian.store');
+    Route::put('/komponen-penilaian/{komponen}', [\App\Http\Controllers\KomponenPenilaianController::class, 'update'])->name('komponen-penilaian.update');
+    Route::delete('/komponen-penilaian/{komponen}', [\App\Http\Controllers\KomponenPenilaianController::class, 'destroy'])->name('komponen-penilaian.destroy');
+});
+
+// ================= INVENTARIS: data aset per cabang =================
+Route::middleware(['auth', 'role:superadmin,admin,admin_cabang,manajer_inventaris'])->group(function () {
+    Route::get('/aset', [\App\Http\Controllers\AsetController::class, 'index'])
+        ->name('aset.index')->middleware('permission:aset,read');
+    Route::post('/aset', [\App\Http\Controllers\AsetController::class, 'store'])
+        ->name('aset.store')->middleware('permission:aset,create');
+    Route::put('/aset/{aset}', [\App\Http\Controllers\AsetController::class, 'update'])
+        ->name('aset.update')->middleware('permission:aset,update');
+    Route::delete('/aset/{aset}', [\App\Http\Controllers\AsetController::class, 'destroy'])
+        ->name('aset.destroy')->middleware('permission:aset,delete');
+});
+
+// Log aktivitas: superadmin/admin melihat semua, admin cabang hanya cabangnya.
+Route::middleware(['auth', 'role:superadmin,admin,admin_cabang'])
+    ->get('/log-aktivitas', [\App\Http\Controllers\ActivityLogController::class, 'index'])
+    ->name('log-aktivitas.index');
+
+// Cabang & hak akses mengatur seluruh sistem: hanya superadmin.
+Route::middleware(['auth', 'role:superadmin'])->group(function () {
+    Route::resource('cabang', CabangController::class)->only(['index', 'store', 'update', 'destroy']);
 
     Route::get('/permissions', [PermissionController::class, 'index'])->name('permissions.index');
     Route::put('/permissions', [PermissionController::class, 'update'])->name('permissions.update');
     Route::post('/permissions/toggle-module', [PermissionController::class, 'toggleModule'])->name('permissions.toggle-module');
-    
-    Route::get('/sekolah/{sekolah}/peserta', [PesertaController::class, 'bySekolah'])
-    ->name('peserta.bySekolah');
-
-
 });
 
-Route::middleware('auth')->group(function () {
-
-    // ================= AJAX LOAD KOMPETENSI & INDIKATOR =================
-    Route::get(
-        '/rapor/materi/{materi}/kompetensi',
-        [RaporController::class, 'loadKompetensi']
-    )->name('rapor.materi.kompetensi');
-
-    // ================= PESERTA BY SEKOLAH =================
-    Route::get(
-        '/rapor/peserta/{sekolah}',
-        [RaporController::class, 'pesertaBySekolah']
-    )->name('rapor.peserta.bySekolah');
-
-    // ================= RAPOR =================
-    Route::get('/rapor/manajemen',
-        [RaporController::class, 'manajemen']
-    )->name('rapor.manajemen')
-    ->middleware('permission:rapor,read');
-
-    Route::resource('rapor', RaporController::class)
-        ->except(['index'])
-        ->middleware('permission:rapor,read');
-
+// ================= RAPOR =================
+// Rapor hanya dibuat lewat Penugasan Rapor, diisi instruktur (/instruktur/rapor/...),
+// lalu diverifikasi admin. Jalur admin di sini tinggal cetak.
+Route::middleware(['auth', 'role:superadmin,admin,admin_cabang,sekretaris'])->group(function () {
     Route::get('/rapor/{rapor}/cetak',
         [RaporController::class, 'cetak']
-    )->name('rapor.cetak');
+    )->name('rapor.cetak')->middleware('catat-unduhan')
+    ->middleware('permission:rapor,read');
 });
 
 Route::prefix('admin')->middleware(['auth', 'role:superadmin,admin,admin_cabang,sekretaris'])->group(function () {
@@ -144,7 +163,7 @@ Route::prefix('admin')->middleware(['auth', 'role:superadmin,admin,admin_cabang,
         Route::get(
             '/rapor/{rapor}/cetak',
             [RaporController::class, 'cetakInstruktur']
-        )->name('instruktur.rapor.cetak');
+        )->name('instruktur.rapor.cetak')->middleware('catat-unduhan');
 });
 
 Route::prefix('admin')
@@ -213,34 +232,36 @@ Route::middleware(['auth','role:superadmin,admin,admin_cabang'])->group(function
 
 Route::middleware(['auth','role:superadmin,admin,admin_cabang,bendahara'])->group(function () {
         Route::get('keuangan/cashflow', [KeuanganController::class, 'cashflow'])->name('keuangan.cashflow')->middleware(['permission:keuangan,read']);
-    Route::resource('keuangan', KeuanganController::class)->except(['show'])->middleware(['permission:keuangan,read']);
-        Route::get('keuangan/gaji-instruktur', [KeuanganController::class, 'gajiInstruktur'])->name('keuangan.gaji.instruktur');
-        Route::post('keuangan/gaji-instruktur/bayar', [KeuanganController::class, 'bayarGajiInstruktur'])->name('keuangan.gaji.bayar');
+    Route::resource('keuangan', KeuanganController::class)->only(['index', 'store', 'update', 'destroy'])->middleware(['permission:keuangan,read']);
+        Route::get('keuangan/gaji-instruktur', [KeuanganController::class, 'gajiInstruktur'])->name('keuangan.gaji.instruktur')->middleware(['permission:keuangan,read']);
+        Route::post('keuangan/gaji-instruktur/bayar', [KeuanganController::class, 'bayarGajiInstruktur'])->name('keuangan.gaji.bayar')->middleware(['permission:keuangan,create']);
 });
 
 Route::middleware(['auth', 'role:superadmin,admin,admin_cabang'])->group(function () {
 
         Route::resource('tarif-gaji', \App\Http\Controllers\TarifGajiController::class)
-            ->except(['show'])->middleware(['permission:tarif-gaji,read']);
+            ->only(['store', 'update', 'destroy'])->middleware(['permission:tarif-gaji,read']);
             
     });
 
     Route::middleware(['auth', 'role:superadmin,admin,admin_cabang'])
     ->post('tarif-gaji/quick-store',
         [\App\Http\Controllers\TarifGajiController::class, 'quickStore']
-    )->name('tarif-gaji.quick-store');
+    )->name('tarif-gaji.quick-store')
+    ->middleware('permission:tarif-gaji,create');
 
 
 
 Route::middleware(['auth','role:superadmin,admin,admin_cabang'])->group(function () {
 
-    Route::resource('users', UserController::class)->middleware(['permission:users,read']);
-    Route::resource('home-private', HomePrivateController::class)->middleware(['permission:home-private,read']);
+    Route::resource('users', UserController::class)->only(['index', 'store', 'update', 'destroy'])->middleware(['permission:users,read']);
+    Route::resource('home-private', HomePrivateController::class)->only(['index', 'store', 'update', 'destroy'])->middleware(['permission:home-private,read']);
 
 });
 
 
-Route::middleware(['auth'])->group(function () {
+// Jadwal: semua role operasional, kecuali manajer inventaris.
+Route::middleware(['auth', 'role:superadmin,admin,admin_cabang,admin_sekolah,instruktur,bendahara,sekretaris'])->group(function () {
 
     Route::get('/jadwal', [JadwalController::class, 'index'])
         ->name('jadwal.index');
@@ -267,7 +288,8 @@ Route::middleware(['auth'])->group(function () {
             ->middleware('permission:jadwal,delete');
             
         Route::post('/jadwal/recurring', [JadwalController::class, 'storeRecurring'])
-            ->name('jadwal.recurring');
+            ->name('jadwal.recurring')
+            ->middleware('permission:jadwal,create');
     });
 });
 
@@ -279,6 +301,17 @@ Route::middleware(['auth'])->group(function () {
 
     Route::post('/absensi/jadwal/{jadwal}', [AbsensiController::class, 'store'])
         ->name('absensi.store')
+        ->middleware('permission:absensi,create');
+
+    // Absensi peserta tersimpan per klik + sinkron antar instruktur (polling)
+    Route::get('/absensi/jadwal/{jadwal}/langsung', [\App\Http\Controllers\AbsensiLangsungController::class, 'data'])
+        ->name('absensi.langsung.data')
+        ->middleware('permission:absensi,read');
+    Route::post('/absensi/jadwal/{jadwal}/langsung', [\App\Http\Controllers\AbsensiLangsungController::class, 'simpan'])
+        ->name('absensi.langsung.simpan')
+        ->middleware('permission:absensi,create');
+    Route::post('/absensi/jadwal/{jadwal}/sisa-alfa', [\App\Http\Controllers\AbsensiLangsungController::class, 'tandaiSisaAlfa'])
+        ->name('absensi.langsung.sisa-alfa')
         ->middleware('permission:absensi,create');
 
     Route::post('jadwal/{jadwal}/absensi-instruktur', [\App\Http\Controllers\AbsensiInstrukturController::class, 'store'])->name('instruktur.absensi.store');
@@ -297,19 +330,22 @@ Route::middleware(['auth', 'role:superadmin,admin,admin_cabang,sekretaris'])->gr
 // Route::get('/materi/{materi}/modul', [MateriModulController::class, 'index'])->name('materi.modul.index');
 
 
-Route::get('/rekap-absensi/filter', [AbsensiController::class, 'rekapFilter'])
-    ->name('absensi.rekap.filter')
-    ->middleware('permission:absensi,read');
+// ================= REKAP ABSENSI (berisi data pribadi peserta: wajib login) =================
+Route::middleware(['auth', 'role:superadmin,admin,admin_cabang,sekretaris,bendahara,admin_sekolah', 'permission:absensi,read'])->group(function () {
+    Route::get('/rekap-absensi/filter', [AbsensiController::class, 'rekapFilter'])
+        ->name('absensi.rekap.filter');
 
-Route::get('/absensi/rekap/export-pdf', 
-    [AbsensiController::class, 'exportRekapPdf']
-)->name('absensi.rekap.export-pdf');
+    Route::get('/absensi/rekap/export-pdf',
+        [AbsensiController::class, 'exportRekapPdf']
+    )->name('absensi.rekap.export-pdf')->middleware('catat-unduhan');
 
-Route::get('/absensi/rekap/export-excel',
-    [AbsensiController::class, 'exportRekapExcel']
-)->name('absensi.rekap.export-excel');
+    Route::get('/absensi/rekap/export-excel',
+        [AbsensiController::class, 'exportRekapExcel']
+    )->name('absensi.rekap.export-excel')->middleware('catat-unduhan');
+});
 
-Route::middleware(['auth'])->group(function () {
+// ================= PEMBAYARAN (instruktur tidak punya akses) =================
+Route::middleware(['auth', 'role:superadmin,admin,admin_cabang,bendahara,sekretaris,admin_sekolah'])->group(function () {
 
     // Input pembayaran bulanan
     Route::get('/pembayaran', [PembayaranController::class, 'index'])
@@ -322,23 +358,29 @@ Route::middleware(['auth'])->group(function () {
 
     // Rekap pembayaran
     Route::get('/pembayaran/rekap', [PembayaranController::class, 'rekap'])
-        ->name('pembayaran.rekap');
+        ->name('pembayaran.rekap')
+        ->middleware('permission:pembayaran,read');
 
     // Export PDF rekap
     Route::get('/pembayaran/rekap/export-pdf', [PembayaranController::class, 'exportRekapPdf'])
-        ->name('pembayaran.rekap.export-pdf');
+        ->name('pembayaran.rekap.export-pdf')->middleware('catat-unduhan')
+        ->middleware('permission:pembayaran,read');
 
     Route::get('/pembayaran/rekap/export-excel', [PembayaranController::class, 'exportRekapExcel'])
-        ->name('pembayaran.rekap.export-excel');
+        ->name('pembayaran.rekap.export-excel')->middleware('catat-unduhan')
+        ->middleware('permission:pembayaran,read');
 
     Route::get('/pembayaran/invoice', [PembayaranController::class, 'invoiceForm'])
-        ->name('pembayaran.invoice.form');
+        ->name('pembayaran.invoice.form')
+        ->middleware('permission:pembayaran,read');
 
     Route::post('/pembayaran/invoice/check', [PembayaranController::class, 'checkInvoiceData'])
-        ->name('pembayaran.invoice.check');
+        ->name('pembayaran.invoice.check')
+        ->middleware('permission:pembayaran,read');
 
     Route::get('/pembayaran/invoice/pdf', [PembayaranController::class, 'invoicePdf'])
-        ->name('pembayaran.invoice.pdf');
+        ->name('pembayaran.invoice.pdf')->middleware('catat-unduhan')
+        ->middleware('permission:pembayaran,read');
 });
 
 Route::prefix('admin')
@@ -367,13 +409,16 @@ Route::prefix('admin')
         ->name('materi.modul.index');
 
     Route::post('materi/{materi}/modul', [MateriModulController::class, 'store'])
-        ->name('materi.modul.store');
+        ->name('materi.modul.store')
+        ->middleware('permission:materi,create');
 
     Route::put('materi/modul/{modul}', [MateriModulController::class, 'update'])
-        ->name('materi.modul.update');
+        ->name('materi.modul.update')
+        ->middleware('permission:materi,update');
 
     Route::delete('materi/modul/{modul}', [MateriModulController::class, 'destroy'])
-        ->name('materi.modul.destroy');
+        ->name('materi.modul.destroy')
+        ->middleware('permission:materi,delete');
 
     Route::get('materi/modul/{modul}/download', [MateriModulController::class, 'download'])
         ->name('materi.modul.download');
@@ -388,33 +433,33 @@ Route::prefix('admin')
             ->name('materi.kompetensi.index');
 
         Route::post('/', [KompetensiController::class, 'store'])
-            ->name('materi.kompetensi.store');
-
+            ->name('materi.kompetensi.store')
+            ->middleware('permission:materi,create');
 
         Route::put('{kompetensi}', [KompetensiController::class, 'update'])
-            ->name('materi.kompetensi.update');
+            ->name('materi.kompetensi.update')
+            ->middleware('permission:materi,update');
 
         Route::delete('{kompetensi}', [KompetensiController::class, 'destroy'])
-            ->name('materi.kompetensi.destroy');
+            ->name('materi.kompetensi.destroy')
+            ->middleware('permission:materi,delete');
 
         /* ========== INDIKATOR (NESTED PALING DALAM) ========== */
         Route::get('{kompetensi}/indikator', [IndikatorKompetensiController::class, 'index'])
             ->name('materi.kompetensi.indikator.index');
 
-        Route::get('{kompetensi}/indikator/create', [IndikatorKompetensiController::class, 'create'])
-            ->name('materi.kompetensi.indikator.create');
-
+        // halaman create/edit indikator tidak ada: tambah & ubah memakai modal di halaman index
         Route::post('{kompetensi}/indikator', [IndikatorKompetensiController::class, 'store'])
-            ->name('materi.kompetensi.indikator.store');
-
-        Route::get('{kompetensi}/indikator/{indikator}/edit', [IndikatorKompetensiController::class, 'edit'])
-            ->name('materi.kompetensi.indikator.edit');
+            ->name('materi.kompetensi.indikator.store')
+            ->middleware('permission:materi,create');
 
         Route::put('{kompetensi}/indikator/{indikator}', [IndikatorKompetensiController::class, 'update'])
-            ->name('materi.kompetensi.indikator.update');
+            ->name('materi.kompetensi.indikator.update')
+            ->middleware('permission:materi,update');
 
         Route::delete('{kompetensi}/indikator/{indikator}', [IndikatorKompetensiController::class, 'destroy'])
-            ->name('materi.kompetensi.indikator.destroy');
+            ->name('materi.kompetensi.indikator.destroy')
+            ->middleware('permission:materi,delete');
     });
 
 });

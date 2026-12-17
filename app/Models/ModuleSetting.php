@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class ModuleSetting extends Model
 {
+    use \App\Models\Concerns\CatatAktivitas;
+
     protected $fillable = [
         'module',
         'is_active',

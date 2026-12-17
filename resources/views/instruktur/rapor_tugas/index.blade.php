@@ -77,7 +77,7 @@
         </p>
         <p class="text-xs text-gray-800 opacity-80 flex items-center gap-1">
             <i data-feather="calendar" class="w-3 h-3"></i>
-            Semester {{ $t->semester->nama_semester }}
+            Semester {{ $t->semester->nama_semester }}@if($t->materi) · {{ $t->materi->nama_materi }}@endif
         </p>
     </div>
 

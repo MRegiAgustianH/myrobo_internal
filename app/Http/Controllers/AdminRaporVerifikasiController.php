@@ -17,6 +17,9 @@ class AdminRaporVerifikasiController extends Controller
             'peserta',
             'sekolah',
             'semester',
+            'materiRef',
+            'tugas.materi',
+            'skors',
             'nilaiRapors.indikatorKompetensi.kompetensi'
         ]);
 

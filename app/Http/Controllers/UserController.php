@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\Cabang;
 use App\Models\Sekolah;
+use App\Support\Akses;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
@@ -34,13 +34,18 @@ class UserController extends Controller
         //
     }
 
+    /** Role yang hanya boleh diberikan / diubah oleh superadmin. */
+    private const ROLE_ISTIMEWA = ['superadmin', 'admin', 'admin_cabang'];
+
+    private const ROLE_VALID = 'superadmin,admin,admin_cabang,admin_sekolah,instruktur,bendahara,sekretaris,manajer_inventaris';
+
     public function store(Request $request)
     {
         $data = $request->validate([
             'name'       => 'required',
             'username'   => 'required|string|max:50|unique:users,username',
             'email'      => 'required|email|unique:users',
-            'role'       => 'required|in:superadmin,admin_cabang,admin_sekolah,instruktur,bendahara,sekretaris',
+            'role'       => 'required|in:' . self::ROLE_VALID,
             'cabang_id'  => 'nullable|exists:cabangs,id',
             'sekolah_id' => $request->role === 'admin_sekolah'
                 ? 'required|exists:sekolahs,id'
@@ -48,14 +53,18 @@ class UserController extends Controller
             'password'   => 'nullable|min:6',
         ]);
 
-        // SECURITY ACCESS CONTROL: admin_cabang cannot create superadmin or admin_cabang
-        if (auth()->user()->role !== 'superadmin' && in_array($data['role'], ['superadmin', 'admin_cabang'])) {
+        // Hanya superadmin yang boleh membuat akun dengan role istimewa
+        if (auth()->user()->role !== 'superadmin' && in_array($data['role'], self::ROLE_ISTIMEWA, true)) {
             abort(403, 'Anda tidak memiliki hak untuk membuat role ini.');
         }
 
-        // AUTO-SET CABANG_ID UNTUK ADMIN CABANG
-        if (auth()->user()->role === 'admin_cabang' && empty($data['cabang_id'])) {
+        // Selain superadmin/admin, user baru selalu masuk ke cabang pembuatnya
+        if (! Akses::tanpaBatas()) {
             $data['cabang_id'] = auth()->user()->cabang_id;
+        }
+
+        if (! empty($data['sekolah_id'])) {
+            Akses::sekolahDiminta($data['sekolah_id']);
         }
 
         if (!empty($data['password'])) {
@@ -85,16 +94,29 @@ class UserController extends Controller
             'name'       => 'required|string',
             'username'   => 'required|string|max:50|unique:users,username,' . $user->id,
             'email'      => 'required|email|unique:users,email,' . $user->id,
-            'role'       => 'required|in:superadmin,admin_cabang,admin_sekolah,instruktur,bendahara,sekretaris',
+            'role'       => 'required|in:' . self::ROLE_VALID,
             'cabang_id'  => 'nullable|exists:cabangs,id',
             'sekolah_id' => $request->role === 'admin_sekolah'
                 ? 'required|exists:sekolahs,id'
                 : 'nullable',
         ]);
 
-        // SECURITY ACCESS CONTROL: admin_cabang cannot update role to superadmin or admin_cabang
-        if (auth()->user()->role !== 'superadmin' && in_array($data['role'], ['superadmin', 'admin_cabang'])) {
+        $this->pastikanBolehMengelola($user);
+
+        // Role istimewa hanya boleh diberikan oleh superadmin (kecuali role tidak berubah)
+        if (auth()->user()->role !== 'superadmin'
+            && in_array($data['role'], self::ROLE_ISTIMEWA, true)
+            && $data['role'] !== $user->role) {
             abort(403, 'Anda tidak memiliki hak untuk mengubah ke role ini.');
+        }
+
+        // Selain superadmin/admin, user tidak bisa dipindah ke cabang lain
+        if (! Akses::tanpaBatas()) {
+            $data['cabang_id'] = auth()->user()->cabang_id;
+        }
+
+        if (! empty($data['sekolah_id'])) {
+            Akses::sekolahDiminta($data['sekolah_id']);
         }
 
         // JIKA ROLE = ADMIN SEKOLAH, pastikan 1 sekolah hanya 1 admin
@@ -131,11 +153,11 @@ class UserController extends Controller
         return back()->with('success', 'User berhasil diperbarui');
     }
 
-    public function destroy(string $id)
+    public function destroy(User $user)
     {
-        try {
-            $user = User::findOrFail($id);
+        $this->pastikanBolehMengelola($user);
 
+        try {
             if (auth()->id() === $user->id) {
                 return redirect()->back()->with('success', 'Anda tidak dapat menghapus akun sendiri');
             }
@@ -149,10 +171,29 @@ class UserController extends Controller
 
             return redirect()->route('users.index')->with('success', 'User berhasil dihapus');
 
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
-            return redirect()->route('users.index')->with('success', 'User tidak ditemukan');
         } catch (\Exception $e) {
+            report($e);
             return redirect()->route('users.index')->with('success', 'Terjadi kesalahan saat menghapus user');
         }
+    }
+
+    /**
+     * Superadmin boleh mengelola siapa saja. Role lain tidak boleh menyentuh akun
+     * istimewa (superadmin, admin, admin cabang) milik orang lain.
+     * Batas cabang sudah dicek oleh middleware PastikanAksesData.
+     */
+    private function pastikanBolehMengelola(User $target): void
+    {
+        $saya = auth()->user();
+
+        if ($saya->role === 'superadmin' || $saya->id === $target->id) {
+            return;
+        }
+
+        abort_if(
+            in_array($target->role, self::ROLE_ISTIMEWA, true),
+            403,
+            'Anda tidak memiliki hak untuk mengelola akun ini.'
+        );
     }
 }

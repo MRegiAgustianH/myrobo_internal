@@ -70,58 +70,36 @@
 
 {{-- ================= REKAP CARD ================= --}}
 <h3 class="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-3">Ikhtisar Kas</h3>
-<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-    <div class="bg-white rounded-2xl border p-5 shadow-sm">
-        <div class="text-xs text-gray-500 uppercase tracking-wider">Total Kas Masuk</div>
-        <div class="text-2xl font-bold text-green-600 mt-1">Rp {{ number_format($totalMasukAll, 0, ',', '.') }}</div>
-        <p class="text-xs text-gray-400 mt-2">Seluruh waktu (all-time)</p>
-    </div>
-    <div class="bg-white rounded-2xl border p-5 shadow-sm">
-        <div class="text-xs text-gray-500 uppercase tracking-wider">Total Kas Keluar</div>
-        <div class="text-2xl font-bold text-red-600 mt-1">Rp {{ number_format($totalKeluarAll, 0, ',', '.') }}</div>
-        <p class="text-xs text-gray-400 mt-2">Seluruh waktu (all-time)</p>
-    </div>
-    <div class="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-2xl border border-indigo-200 p-5 shadow-sm">
-        <div class="text-xs text-indigo-700 uppercase tracking-wider">Saldo Bersih (Net)</div>
-        <div class="text-2xl font-bold text-indigo-900 mt-1">Rp {{ number_format($saldoAll, 0, ',', '.') }}</div>
-        <p class="text-xs text-indigo-500 mt-2">Kas Saat Ini</p>
-    </div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mb-8">
+    <x-stat-card size="lg" label="Total Kas Masuk" caption="Seluruh waktu" icon="arrow-down-left"
+        :value="'Rp ' . number_format($totalMasukAll, 0, ',', '.')" />
+    <x-stat-card size="lg" label="Total Kas Keluar" caption="Seluruh waktu" icon="arrow-up-right"
+        :value="'Rp ' . number_format($totalKeluarAll, 0, ',', '.')" />
+    <x-stat-card size="lg" label="Saldo Bersih" caption="Kas saat ini" icon="dollar-sign"
+        :value="'Rp ' . number_format($saldoAll, 0, ',', '.')"
+        :value-class="$saldoAll >= 0 ? 'text-gray-900' : 'text-red-600'" />
 </div>
 
 {{-- ================= BULANAN REKAP ================= --}}
 <h3 class="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-3">
     Arus Kas Bulanan: {{ \Carbon\Carbon::create()->month((int)$bulan)->translatedFormat('F') }} {{ $tahun }}
 </h3>
-<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 text-sm">
-    <div class="bg-green-50/50 border border-green-200 rounded-xl p-4 flex justify-between items-center">
-        <div>
-            <span class="text-xs text-green-700 uppercase tracking-wide">Kas Masuk</span>
-            <span class="block text-lg font-bold text-green-800">Rp {{ number_format($totalMasukBulan, 0, ',', '.') }}</span>
-        </div>
-        <i data-feather="trending-up" class="w-8 h-8 text-green-500/50"></i>
-    </div>
-    <div class="bg-red-50/50 border border-red-200 rounded-xl p-4 flex justify-between items-center">
-        <div>
-            <span class="text-xs text-red-700 uppercase tracking-wide">Kas Keluar</span>
-            <span class="block text-lg font-bold text-red-800">Rp {{ number_format($totalKeluarBulan, 0, ',', '.') }}</span>
-        </div>
-        <i data-feather="trending-down" class="w-8 h-8 text-red-500/50"></i>
-    </div>
-    <div class="bg-blue-50/50 border border-blue-200 rounded-xl p-4 flex justify-between items-center">
-        <div>
-            <span class="text-xs text-blue-700 uppercase tracking-wide">Net Month</span>
-            <span class="block text-lg font-bold text-blue-800">Rp {{ number_format($saldoBulan, 0, ',', '.') }}</span>
-        </div>
-        <i data-feather="activity" class="w-8 h-8 text-blue-500/50"></i>
-    </div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mb-8">
+    <x-stat-card label="Kas Masuk" icon="trending-up"
+        :value="'Rp ' . number_format($totalMasukBulan, 0, ',', '.')" />
+    <x-stat-card label="Kas Keluar" icon="trending-down"
+        :value="'Rp ' . number_format($totalKeluarBulan, 0, ',', '.')" />
+    <x-stat-card label="Saldo Bulan Ini" icon="activity"
+        :value="'Rp ' . number_format($saldoBulan, 0, ',', '.')"
+        :value-class="$saldoBulan >= 0 ? 'text-gray-900' : 'text-red-600'" />
 </div>
 
 {{-- ================= BREAKDOWN KAS MASUK ================= --}}
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
     <div class="bg-white border rounded-2xl shadow-sm overflow-hidden">
-        <div class="px-5 py-3 bg-green-50 border-b flex items-center gap-2">
-            <i data-feather="trending-up" class="w-4 h-4 text-green-600"></i>
-            <h3 class="font-semibold text-sm text-green-800">Rincian Kas Masuk Bulan Ini</h3>
+        <div class="px-5 py-3 bg-gray-50 border-b flex items-center gap-2">
+            <i data-feather="trending-up" class="w-4 h-4 text-gray-500"></i>
+            <h3 class="font-semibold text-sm text-gray-800">Rincian Kas Masuk Bulan Ini</h3>
         </div>
         <div class="p-5 space-y-2">
             @if(!empty($masukDetail))
@@ -142,9 +120,9 @@
     </div>
 
     <div class="bg-white border rounded-2xl shadow-sm overflow-hidden">
-        <div class="px-5 py-3 bg-red-50 border-b flex items-center gap-2">
-            <i data-feather="trending-down" class="w-4 h-4 text-red-600"></i>
-            <h3 class="font-semibold text-sm text-red-800">Rincian Kas Keluar Bulan Ini</h3>
+        <div class="px-5 py-3 bg-gray-50 border-b flex items-center gap-2">
+            <i data-feather="trending-down" class="w-4 h-4 text-gray-500"></i>
+            <h3 class="font-semibold text-sm text-gray-800">Rincian Kas Keluar Bulan Ini</h3>
         </div>
         <div class="p-5 space-y-2">
             @if(!empty($keluarDetail))

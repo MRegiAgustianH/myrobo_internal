@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class MateriModul extends Model
 {
+    use \App\Models\Concerns\CatatAktivitas;
+
     //
     protected $fillable = [
         'materi_id',

@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Pembayaran extends Model
 {
+    use \App\Models\Concerns\CatatAktivitas;
+
     protected $fillable = [
         'peserta_id',
         'home_private_id',
@@ -73,5 +75,22 @@ class Pembayaran extends Model
         $sem = $this->semester === 'ganjil' ? 'Ganjil' : 'Genap';
 
         return "TA {$this->tahun_ajaran} - {$sem} - Periode {$this->periode}";
+    }
+
+    public function labelAktivitas(): string
+    {
+        $nama = $this->peserta?->nama ?? $this->homePrivate?->nama_peserta ?? '#' . $this->id;
+        $periode = $this->periode
+            ? "TA {$this->tahun_ajaran} {$this->semester} periode {$this->periode}"
+            : \Carbon\Carbon::create()->month((int) $this->bulan)->translatedFormat('F') . " {$this->tahun}";
+
+        return "{$nama}, {$periode} ({$this->status}"
+            . ($this->jumlah ? ', Rp ' . number_format($this->jumlah, 0, ',', '.') : '') . ')';
+    }
+
+    /** Baris "belum bayar" dibuat otomatis untuk semua peserta; yang penting dicatat adalah perubahannya. */
+    public function perluDicatat(string $aksi): bool
+    {
+        return ! ($aksi === 'dibuat' && $this->status === 'belum');
     }
 }

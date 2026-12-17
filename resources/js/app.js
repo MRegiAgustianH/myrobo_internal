@@ -9,3 +9,6 @@ window.Swal = Swal;
 window.Alpine = Alpine;
 
 Alpine.start();
+
+import './grafik';
+import './konfirmasi';

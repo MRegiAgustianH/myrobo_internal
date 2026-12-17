@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class HomePrivate extends Model
 {
+    use \App\Models\Concerns\CatatAktivitas;
+
     use HasFactory;
 
     protected $table = 'home_privates';

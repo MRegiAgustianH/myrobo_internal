@@ -236,7 +236,7 @@ Rekap Absensi
                         <td class="px-4 py-2 text-center whitespace-nowrap">
                             <button onclick="editAbsensiInstruktur({{ $ai->id }}, '{{ $ai->status }}', {{ json_encode($ai->keterangan) }}, '{{ $ai->tanggal->format('Y-m-d') }}')"
                                 class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded text-xs">Edit</button>
-                            <form method="POST" action="{{ route('absensi-instruktur.destroy', $ai->id) }}" class="inline" onsubmit="return confirm('Hapus absensi ini?')">
+                            <form method="POST" action="{{ route('absensi-instruktur.destroy', $ai->id) }}" class="inline" data-konfirmasi-judul="Hapus absensi instruktur ini?" data-konfirmasi="Absensi instruktur dipakai untuk menghitung gaji; menghapusnya mengurangi gaji periode itu.">
                                 @csrf @method('DELETE')
                                 <button class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs">Hapus</button>
                             </form>
@@ -347,7 +347,7 @@ Rekap Absensi
                         <td class="px-4 py-2 text-center whitespace-nowrap">
                             <button onclick="editAbsensi({{ $a->id }}, '{{ $a->status }}', {{ json_encode($a->keterangan) }}, '{{ optional($a->tanggal)->format('Y-m-d') }}')"
                                 class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded text-xs">Edit</button>
-                            <form method="POST" action="{{ route('absensi.destroy', $a->id) }}" class="inline" onsubmit="return confirm('Hapus absensi ini?')">
+                            <form method="POST" action="{{ route('absensi.destroy', $a->id) }}" class="inline" data-konfirmasi-judul="Hapus absensi peserta ini?" data-konfirmasi="Catatan kehadiran ini dihapus permanen.">
                                 @csrf @method('DELETE')
                                 <button class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs">Hapus</button>
                             </form>

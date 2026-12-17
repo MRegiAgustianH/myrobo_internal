@@ -38,6 +38,8 @@ class Permission extends Model
             'rapor-tugas'   => 'Tugas Rapor',
             'rapor'         => 'Rapor',
             'tarif-gaji'    => 'Tarif Gaji',
+            'aset'          => 'Data Aset',
+            'template-rapor' => 'Template Rapor',
         ];
     }
 
@@ -50,6 +52,44 @@ class Permission extends Model
             'bendahara'     => 'Bendahara',
             'admin_sekolah' => 'Admin Sekolah',
             'instruktur'    => 'Instruktur',
+            'manajer_inventaris' => 'Manajer Inventaris',
         ];
+    }
+
+    /**
+     * Hak akses bawaan [create, read, update, delete] per role & modul.
+     * Dipakai oleh PermissionSeeder (lokal) dan myrobo:siapkan-produksi (server).
+     */
+    public static function bawaan(string $role, string $module): array
+    {
+        // Data aset hanya untuk pengelola inventaris dan admin
+        if ($module === 'aset' && ! in_array($role, ['superadmin', 'admin_cabang', 'manajer_inventaris'], true)) {
+            return [false, false, false, false];
+        }
+
+        return match ($role) {
+            'manajer_inventaris' => $module === 'aset' ? [true, true, true, true] : [false, false, false, false],
+            'superadmin'   => [true, true, true, true],
+            'admin_cabang' => [true, true, true, false],
+            'sekretaris'   => match ($module) {
+                'sekolah', 'jadwal', 'absensi', 'rapor-tugas', 'pembayaran', 'template-rapor' => [true, true, true, false],
+                default => [false, true, false, false],
+            },
+            'bendahara' => match ($module) {
+                'pembayaran', 'keuangan' => [true, true, true, false],
+                default => [false, true, false, false],
+            },
+            'admin_sekolah' => match ($module) {
+                'pembayaran', 'absensi', 'rapor' => [false, true, true, false],
+                default => [false, true, false, false],
+            },
+            // instruktur mengisi absensi peserta setiap sesi: wajib bisa "create"
+            'instruktur' => match ($module) {
+                'absensi'         => [true, true, true, false],
+                'jadwal', 'rapor' => [false, true, true, false],
+                default           => [false, true, false, false],
+            },
+            default => [false, true, false, false],
+        };
     }
 }

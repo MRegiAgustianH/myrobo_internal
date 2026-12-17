@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Peserta extends Model
 {
+    use \App\Models\Concerns\CatatAktivitas;
+
     //
     protected $fillable = [
     'sekolah_id',

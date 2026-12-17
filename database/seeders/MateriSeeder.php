@@ -7,8 +7,12 @@ use Illuminate\Database\Seeder;
 
 class MateriSeeder extends Seeder
 {
+    use TolakDiProduction;
+
     public function run(): void
     {
+        $this->tolakDiProduction();
+
         $data = [
             [
                 'nama_materi' => 'Maze Solving',
