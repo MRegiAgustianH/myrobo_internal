@@ -44,18 +44,18 @@ test('sesi dengan satu instruktur dibayar tarif penuh', function () {
     sesi($this->sekolah, '2026-11-03', [$this->gina]);
 
     expect(HitungGaji::untuk($this->gina, 11, 2026))
-        ->total_gaji->toBe(100_000)->total_hadir->toBe(1)->sesi_dibagi->toBe(0);
+        ->total_gaji->toBe(100_000)->total_hadir->toBe(1);
 });
 
-test('sesi bersama dua instruktur dibagi rata', function () {
+test('sesi bersama dua instruktur: masing-masing dapat tarif penuh', function () {
     sesi($this->sekolah, '2026-11-03', [$this->gina, $this->bagus]);
     sesi($this->sekolah, '2026-11-10', [$this->gina]);
 
-    expect(HitungGaji::untuk($this->gina, 11, 2026))->total_gaji->toBe(150_000)->sesi_dibagi->toBe(1)
-        ->and(HitungGaji::untuk($this->bagus, 11, 2026))->total_gaji->toBe(50_000);
+    expect(HitungGaji::untuk($this->gina, 11, 2026))->total_gaji->toBe(200_000)->total_hadir->toBe(2)
+        ->and(HitungGaji::untuk($this->bagus, 11, 2026))->total_gaji->toBe(100_000);
 });
 
-test('instruktur yang ditugaskan tapi tidak hadir tidak ikut membagi tarif', function () {
+test('instruktur yang ditugaskan tapi tidak hadir tidak dibayar', function () {
     $jadwal = sesi($this->sekolah, '2026-11-03', [$this->gina]);
     $jadwal->instrukturs()->attach($this->bagus->id);
     AbsensiInstruktur::create(['jadwal_id' => $jadwal->id, 'instruktur_id' => $this->bagus->id, 'tanggal' => '2026-11-03', 'status' => 'sakit']);
@@ -77,7 +77,7 @@ test('bayar gaji mencatat kas keluar di cabang instruktur dan sesuai hitungan', 
     ])->assertSessionHas('success');
 
     $kas = Keuangan::sole();
-    expect($kas)->jumlah->toEqual(50_000)->cabang_id->toBe($this->cjr->id)->tipe->toBe('keluar');
+    expect($kas)->jumlah->toEqual(100_000)->cabang_id->toBe($this->cjr->id)->tipe->toBe('keluar');
 });
 
 test('gaji tidak bisa dibayar dua kali untuk periode yang sama', function () {

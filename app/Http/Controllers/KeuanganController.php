@@ -268,8 +268,7 @@ class KeuanganController extends Controller
                 'tipe'        => 'keluar',
                 'kategori'    => 'Gaji Instruktur',
                 'periode'     => $periode,
-                'deskripsi'   => "Gaji {$instruktur->name}: {$gaji['total_hadir']} pertemuan ({$periode})"
-                    . ($gaji['sesi_dibagi'] ? ", {$gaji['sesi_dibagi']} sesi dibagi rata" : ''),
+                'deskripsi'   => "Gaji {$instruktur->name}: {$gaji['total_hadir']} pertemuan ({$periode})",
                 'jumlah'      => $gaji['total_gaji'],
                 'sumber_id'   => $instruktur->id,
                 'sumber_type' => User::class,

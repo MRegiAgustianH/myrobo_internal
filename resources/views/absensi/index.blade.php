@@ -67,7 +67,7 @@ Absensi –
           class="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm p-5">
         @csrf
         <h3 class="text-sm font-semibold text-gray-800 mb-1">Absensi saya</h3>
-        <p class="text-xs text-gray-500 mb-3">Dipakai untuk perhitungan gaji. Bila beberapa instruktur hadir, tarif sesi dibagi rata.</p>
+        <p class="text-xs text-gray-500 mb-3">Dipakai untuk perhitungan gaji: setiap instruktur yang hadir dicatat satu sesi dengan tarif penuh.</p>
 
         <div class="flex flex-wrap gap-2 mb-3">
             @foreach($statusList as $kode => [$singkat, $label])
