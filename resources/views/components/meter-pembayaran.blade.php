@@ -1,10 +1,12 @@
-@props(['data'])
+@props(['data', 'periode' => null])
+
+@php($periode ??= \App\Support\Periode::bulanIni())
 
 {{-- Proporsi lunas vs belum: dua bagian dari satu keseluruhan → satu batang meter, bukan donat. --}}
 <div {{ $attributes->merge(['class' => 'bg-white rounded-xl border border-gray-200 shadow-sm p-5']) }}>
     <div class="mb-3">
-        <h3 class="text-sm font-semibold text-gray-800">Pembayaran bulan ini</h3>
-        <p class="text-xs text-gray-500 mt-0.5">{{ now()->translatedFormat('F Y') }} · iuran bulanan</p>
+        <h3 class="text-sm font-semibold text-gray-800">Pembayaran {{ $periode->label() }}</h3>
+        <p class="text-xs text-gray-500 mt-0.5">{{ $periode->setahun() ? 'Semua tagihan iuran sepanjang tahun' : 'Tagihan iuran bulanan' }}</p>
     </div>
 
     @if($data['total'] > 0)
@@ -35,7 +37,7 @@
         </dl>
     @else
         <div class="h-32 flex flex-col items-center justify-center text-center border border-dashed border-gray-200 rounded-lg">
-            <p class="text-sm text-gray-500">Belum ada pembayaran yang diinput bulan ini.</p>
+            <p class="text-sm text-gray-500">Belum ada pembayaran yang diinput untuk periode ini.</p>
         </div>
     @endif
 </div>

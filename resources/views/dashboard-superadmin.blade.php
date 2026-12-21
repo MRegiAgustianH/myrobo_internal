@@ -6,9 +6,7 @@ Dashboard Superadmin - Monitoring Semua Cabang
 
 @section('content')
 
-@php
-    $periode = \Carbon\Carbon::create()->month((int) $bulan)->translatedFormat('F') . ' ' . $tahun;
-@endphp
+<x-filter-periode :periode="$periode" :pilihan-tahun="$pilihanTahun" />
 
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
     <x-stat-card label="Total Cabang" :value="$totalCabang" icon="grid" />
@@ -17,20 +15,20 @@ Dashboard Superadmin - Monitoring Semua Cabang
     <x-stat-card label="Total Instruktur" :value="$totalInstruktur" icon="user-check" />
 </div>
 
-<x-finance-summary :uang-masuk="$uangMasuk" :uang-keluar="$uangKeluar" :saldo="$saldo" :periode="$periode" />
+<x-finance-summary :uang-masuk="$uangMasuk" :uang-keluar="$uangKeluar" :saldo="$saldo" :periode="$periode->label()" />
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 mb-6">
-    <x-grafik class="lg:col-span-2" judul="Arus kas 6 bulan terakhir" keterangan="Semua cabang"
+    <x-grafik class="lg:col-span-2" :judul="'Arus kas · ' . $periode->judulTren()" keterangan="Semua cabang"
         :label="$grafikKas['label']" format="rupiah"
         :seri="[['nama' => 'Kas masuk', 'data' => $grafikKas['masuk']], ['nama' => 'Kas keluar', 'data' => $grafikKas['keluar']]]" />
-    <x-meter-pembayaran :data="$meterBayar" />
+    <x-meter-pembayaran :data="$meterBayar" :periode="$periode" />
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mb-8">
-    <x-grafik judul="Tingkat kehadiran peserta" keterangan="Persentase hadir dari seluruh catatan absensi per bulan"
+    <x-grafik :judul="'Tingkat kehadiran peserta · ' . $periode->judulTren()" keterangan="Persentase hadir dari seluruh catatan absensi per bulan"
         jenis="line" format="persen" :max="100" :label="$grafikHadir['label']"
         :seri="[['nama' => 'Kehadiran', 'data' => $grafikHadir['persen']]]" />
-    <x-grafik judul="Kas masuk per cabang" :keterangan="now()->translatedFormat('F Y')"
+    <x-grafik judul="Kas masuk per cabang" :keterangan="$periode->label()"
         jenis="barH" format="rupiah" :label="$grafikPerCabang['label']"
         :seri="[['nama' => 'Kas masuk', 'data' => $grafikPerCabang['nilai']]]" />
 </div>

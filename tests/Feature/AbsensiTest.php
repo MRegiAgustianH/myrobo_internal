@@ -9,6 +9,8 @@ use App\Models\User;
 use Database\Seeders\PermissionSeeder;
 
 beforeEach(function () {
+    // jam tetap: jadwal "sedang berlangsung" dibuat dari jam sekarang ±1 jam, yang melewati tengah malam bila tes jalan pukul 23.xx
+    \Carbon\Carbon::setTestNow('2026-12-20 10:00:00');
     // Hak akses persis seperti yang dipasang di production
     $this->seed(PermissionSeeder::class);
 
@@ -32,6 +34,8 @@ beforeEach(function () {
         'tanggal_mulai' => now()->toDateString(), 'tanggal_selesai' => now()->toDateString(),
     ]);
 });
+
+afterEach(fn () => \Carbon\Carbon::setTestNow());
 
 test('instruktur yang ditugaskan bisa mengisi absensi peserta', function () {
     $this->jadwal->instrukturs()->attach($this->instruktur->id);

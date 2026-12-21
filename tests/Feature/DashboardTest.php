@@ -11,6 +11,7 @@ use App\Support\DataGrafik;
 use Database\Seeders\PermissionSeeder;
 
 beforeEach(function () {
+    \Carbon\Carbon::setTestNow('2026-12-20 10:00:00');
     $this->seed(PermissionSeeder::class);
     $this->cjr = Cabang::create(['nama_cabang' => 'CIANJUR', 'kode_cabang' => 'CJR001']);
     $this->bdg = Cabang::create(['nama_cabang' => 'BANDUNG', 'kode_cabang' => 'BDG001']);
@@ -23,6 +24,8 @@ beforeEach(function () {
     Keuangan::create(['cabang_id' => $this->cjr->id, 'tanggal' => now()->toDateString(), 'tipe' => 'masuk', 'kategori' => 'SPP', 'jumlah' => 1_000_000]);
     Keuangan::create(['cabang_id' => $this->bdg->id, 'tanggal' => now()->toDateString(), 'tipe' => 'masuk', 'kategori' => 'SPP', 'jumlah' => 7_777_000]);
 });
+
+afterEach(fn () => \Carbon\Carbon::setTestNow());
 
 test('dashboard setiap role terbuka tanpa error', function (string $role) {
     $user = User::factory()->create([
@@ -38,7 +41,7 @@ test('dashboard superadmin menampilkan chart', function () {
         ->get('/dashboard')
         ->assertOk()
         ->assertSee('data-grafik', false)
-        ->assertSee('Arus kas 6 bulan terakhir')
+        ->assertSee('Arus kas')
         ->assertSee('Kas masuk per cabang');
 });
 
@@ -78,4 +81,112 @@ test('grafik kehadiran menghitung persen hadir dan mengosongkan bulan tanpa data
     expect(end($hadir['persen']))->toBe(75.0)
         ->and($hadir['persen'][0])->toBeNull()
         ->and(DataGrafik::kehadiran($this->bdg->id)['persen'])->each->toBeNull();
+});
+
+/* ---------------- Filter periode ---------------- */
+
+function bayar(int $sekolahId, int $bulan, int $tahun, string $status, int $pesertaId): void
+{
+    \App\Models\Pembayaran::create([
+        'peserta_id' => $pesertaId, 'sekolah_id' => $sekolahId, 'jenis_peserta' => 'sekolah',
+        'bulan' => $bulan, 'tahun' => $tahun,
+        'jumlah' => 100_000, 'status' => $status,
+    ]);
+}
+
+function periode(array $query): \App\Support\Periode
+{
+    return \App\Support\Periode::dariRequest(\Illuminate\Http\Request::create('/', 'GET', $query));
+}
+
+test('arus kas periode lampau tidak ikut menghitung transaksi setelah periode', function () {
+    Keuangan::create(['cabang_id' => $this->cjr->id, 'tanggal' => '2026-11-10', 'tipe' => 'masuk', 'kategori' => 'SPP', 'jumlah' => 500_000]);
+
+    $nov = DataGrafik::arusKas($this->cjr->id, null, periode(['bulan' => '11', 'tahun' => '2026']));
+
+    expect(end($nov['label']))->toBe('Nov 2026')
+        ->and(end($nov['masuk']))->toBe(500_000)
+        ->and(array_sum($nov['masuk']))->toBe(500_000);
+});
+
+test('arus kas semua bulan menampilkan Januari sampai bulan ini dan menjumlah setiap bulan', function () {
+    Keuangan::create(['cabang_id' => $this->cjr->id, 'tanggal' => '2026-02-10', 'tipe' => 'keluar', 'kategori' => 'Alat', 'jumlah' => 250_000]);
+    Keuangan::create(['cabang_id' => $this->cjr->id, 'tanggal' => '2025-12-31', 'tipe' => 'masuk', 'kategori' => 'SPP', 'jumlah' => 999_000]);
+
+    $tahun = DataGrafik::arusKas($this->cjr->id, null, periode(['bulan' => 'semua', 'tahun' => '2026']));
+
+    expect($tahun['label'])->toHaveCount(12)
+        ->and($tahun['label'][0])->toBe('Jan 2026')
+        ->and($tahun['keluar'][1])->toBe(250_000)
+        ->and(array_sum($tahun['masuk']))->toBe(1_000_000);
+});
+
+test('meter pembayaran dan kas per cabang mengikuti periode', function () {
+    bayar($this->sekolah->id, 11, 2026, 'lunas', $this->peserta->id);
+    bayar($this->sekolah->id, 12, 2026, 'belum', $this->peserta->id);
+    bayar($this->sekolah->id, 3, 2026, 'lunas', $this->peserta->id);
+
+    expect(DataGrafik::pembayaran(null, null, periode(['bulan' => '11', 'tahun' => '2026'])))
+        ->lunas->toBe(1)->belum->toBe(0)
+        ->and(DataGrafik::pembayaran(null, null, periode(['bulan' => 'semua', 'tahun' => '2026'])))
+        ->lunas->toBe(2)->belum->toBe(1)
+        ->and(DataGrafik::kasMasukPerCabang(periode(['bulan' => '11', 'tahun' => '2026']))['nilai'])->toBe([0, 0]);
+});
+
+test('card kas mengikuti bulan terpilih', function () {
+    Keuangan::create(['cabang_id' => $this->cjr->id, 'tanggal' => '2026-11-10', 'tipe' => 'masuk', 'kategori' => 'SPP', 'jumlah' => 500_000]);
+    $admin = User::factory()->create(['role' => 'superadmin']);
+
+    $this->actingAs($admin)->get('/dashboard?bulan=11&tahun=2026')
+        ->assertOk()
+        ->assertViewHas('uangMasuk', 500_000.0)
+        ->assertSee('November 2026');
+
+    $this->actingAs($admin)->get('/dashboard?bulan=semua&tahun=2026')
+        ->assertViewHas('uangMasuk', 9_277_000.0)
+        ->assertSee('Januari–Desember 2026');
+});
+
+test('admin cabang tetap hanya melihat cabangnya pada periode terpilih', function () {
+    Keuangan::create(['cabang_id' => $this->bdg->id, 'tanggal' => '2026-11-10', 'tipe' => 'masuk', 'kategori' => 'SPP', 'jumlah' => 3_333_000]);
+    $admin = User::factory()->create(['role' => 'admin_cabang', 'cabang_id' => $this->cjr->id]);
+
+    $this->actingAs($admin)->get('/dashboard?bulan=semua&tahun=2026')
+        ->assertViewHas('uangMasuk', 1_000_000.0)
+        ->assertDontSee('3.333.000');
+});
+
+test('card pembayaran lunas dan belum mengikuti periode', function () {
+    bayar($this->sekolah->id, 11, 2026, 'lunas', $this->peserta->id);
+    bayar($this->sekolah->id, 12, 2026, 'belum', $this->peserta->id);
+    $bendahara = User::factory()->create(['role' => 'bendahara', 'cabang_id' => $this->cjr->id]);
+
+    $this->actingAs($bendahara)->get('/dashboard?bulan=11&tahun=2026')
+        ->assertViewHas('pembayaranLunas', 1)->assertViewHas('pembayaranBelum', 0);
+    $this->actingAs($bendahara)->get('/dashboard?bulan=semua&tahun=2026')
+        ->assertViewHas('pembayaranLunas', 1)->assertViewHas('pembayaranBelum', 1);
+});
+
+test('filter periode tampil di dashboard yang punya data periodik', function (string $role) {
+    $user = User::factory()->create([
+        'role' => $role, 'cabang_id' => $this->cjr->id,
+        'sekolah_id' => $role === 'admin_sekolah' ? $this->sekolah->id : null,
+    ]);
+
+    $this->actingAs($user)->get('/dashboard?bulan=11&tahun=2026')
+        ->assertOk()
+        ->assertSee('data-filter-periode', false)
+        ->assertSee('Bulan ini');
+})->with(['superadmin', 'admin', 'admin_cabang', 'admin_sekolah', 'bendahara', 'sekretaris']);
+
+test('filter periode tidak tampil di dashboard instruktur', function () {
+    $this->actingAs(User::factory()->create(['role' => 'instruktur', 'cabang_id' => $this->cjr->id]))
+        ->get('/dashboard')->assertOk()->assertDontSee('data-filter-periode', false);
+});
+
+test('periode tidak valid di URL tidak membuat error', function () {
+    $this->actingAs(User::factory()->create(['role' => 'superadmin']))
+        ->get('/dashboard?bulan=99&tahun=abc')
+        ->assertOk()
+        ->assertViewHas('uangMasuk', 8_777_000.0);
 });

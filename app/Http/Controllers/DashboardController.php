@@ -13,23 +13,27 @@ use App\Models\RaporTugas;
 use App\Models\Sekolah;
 use App\Models\User;
 use App\Support\DataGrafik;
+use App\Support\Periode;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $user  = auth()->user();
-        $bulan = now()->month;
-        $tahun = now()->year;
+        $user    = auth()->user();
+        $periode = Periode::dariRequest($request);
+
+        // dibagikan ke semua view dashboard yang memakai komponen filter periode
+        view()->share(['periode' => $periode, 'pilihanTahun' => Periode::pilihanTahun()]);
 
         return match ($user->role) {
-            'superadmin', 'admin' => $this->dashboardAdmin($user->role, $bulan, $tahun),
-            'admin_cabang'        => $this->dashboardCabang($user, $bulan, $tahun),
-            'admin_sekolah'       => $this->dashboardSekolah($user, $bulan, $tahun),
-            'bendahara'           => $this->dashboardBendahara($user, $bulan, $tahun),
-            'sekretaris'          => $this->dashboardSekretaris($user, $bulan, $tahun),
+            'superadmin', 'admin' => $this->dashboardAdmin($user->role, $periode),
+            'admin_cabang'        => $this->dashboardCabang($user, $periode),
+            'admin_sekolah'       => $this->dashboardSekolah($user, $periode),
+            'bendahara'           => $this->dashboardBendahara($user, $periode),
+            'sekretaris'          => $this->dashboardSekretaris($user, $periode),
             'instruktur'          => $this->dashboardInstruktur($user),
             'manajer_inventaris'  => $this->dashboardInventaris($user),
             default               => abort(403),
@@ -39,27 +43,25 @@ class DashboardController extends Controller
     /* ==================================================
      | SUPERADMIN & ADMIN (role lama): semua cabang
      |================================================== */
-    private function dashboardAdmin(string $role, int $bulan, int $tahun)
+    private function dashboardAdmin(string $role, Periode $periode)
     {
         $data = [
             'totalSekolah'    => Sekolah::count(),
             'totalPeserta'    => Peserta::count(),
             'totalInstruktur' => User::where('role', 'instruktur')->count(),
             'totalJadwal'     => Jadwal::count(),
-            'pembayaranBelum' => Pembayaran::where('status', 'belum')->count(),
-            'pembayaranLunas' => Pembayaran::where('status', 'lunas')->count(),
-            ...$this->ringkasanKas(null, $bulan, $tahun),
-            'bulan'           => $bulan,
-            'tahun'           => $tahun,
-            'grafikKas'       => DataGrafik::arusKas(),
-            'grafikHadir'     => DataGrafik::kehadiran(),
-            'meterBayar'      => DataGrafik::pembayaranBulanIni(),
+            'pembayaranBelum' => Pembayaran::where('status', 'belum')->tap($this->diPeriode($periode))->count(),
+            'pembayaranLunas' => Pembayaran::where('status', 'lunas')->tap($this->diPeriode($periode))->count(),
+            ...$this->ringkasanKas(null, $periode),
+            'grafikKas'       => DataGrafik::arusKas(null, null, $periode),
+            'grafikHadir'     => DataGrafik::kehadiran(null, null, $periode),
+            'meterBayar'      => DataGrafik::pembayaran(null, null, $periode),
         ];
 
         if ($role === 'superadmin') {
             $data['cabangs']        = Cabang::withCount(['sekolahs', 'users', 'jadwals'])->get();
             $data['totalCabang']    = $data['cabangs']->count();
-            $data['grafikPerCabang'] = DataGrafik::kasMasukPerCabang();
+            $data['grafikPerCabang'] = DataGrafik::kasMasukPerCabang($periode);
 
             return view('dashboard-superadmin', $data);
         }
@@ -70,7 +72,7 @@ class DashboardController extends Controller
     /* ==================================================
      | ADMIN CABANG: hanya cabangnya
      |================================================== */
-    private function dashboardCabang(User $user, int $bulan, int $tahun)
+    private function dashboardCabang(User $user, Periode $periode)
     {
         $cabangId = $user->cabang_id;
         $diCabang = fn (Builder $q) => $q->where('cabang_id', $cabangId);
@@ -80,41 +82,38 @@ class DashboardController extends Controller
             'totalPeserta'    => Peserta::whereHas('sekolah', $diCabang)->count(),
             'totalInstruktur' => User::where('role', 'instruktur')->where('cabang_id', $cabangId)->count(),
             'totalJadwal'     => Jadwal::where('cabang_id', $cabangId)->count(),
-            'pembayaranBelum' => Pembayaran::whereHas('sekolah', $diCabang)->where('status', 'belum')->count(),
-            'pembayaranLunas' => Pembayaran::whereHas('sekolah', $diCabang)->where('status', 'lunas')->count(),
-            ...$this->ringkasanKas($cabangId, $bulan, $tahun),
-            'bulan'           => $bulan,
-            'tahun'           => $tahun,
+            'pembayaranBelum' => Pembayaran::whereHas('sekolah', $diCabang)->where('status', 'belum')->tap($this->diPeriode($periode))->count(),
+            'pembayaranLunas' => Pembayaran::whereHas('sekolah', $diCabang)->where('status', 'lunas')->tap($this->diPeriode($periode))->count(),
+            ...$this->ringkasanKas($cabangId, $periode),
             'cabang'          => $user->cabang,
-            'grafikKas'       => DataGrafik::arusKas($cabangId),
-            'grafikHadir'     => DataGrafik::kehadiran($cabangId),
-            'meterBayar'      => DataGrafik::pembayaranBulanIni($cabangId),
+            'grafikKas'       => DataGrafik::arusKas($cabangId, null, $periode),
+            'grafikHadir'     => DataGrafik::kehadiran($cabangId, null, $periode),
+            'meterBayar'      => DataGrafik::pembayaran($cabangId, null, $periode),
         ]);
     }
 
     /* ==================================================
      | ADMIN SEKOLAH: hanya sekolahnya
      |================================================== */
-    private function dashboardSekolah(User $user, int $bulan, int $tahun)
+    private function dashboardSekolah(User $user, Periode $periode)
     {
         $sekolahId = $user->sekolah_id;
 
         return view('dashboard-admin-sekolah', [
-            'rekapAbsensi'    => Absensi::whereHas('jadwal', fn ($q) => $q->where('sekolah_id', $sekolahId))->count(),
+            'rekapAbsensi'    => Absensi::whereHas('jadwal', fn ($q) => $q->where('sekolah_id', $sekolahId))
+                ->whereBetween('tanggal', [$periode->awal()->toDateString(), $periode->akhir()->toDateString()])->count(),
             'totalPembayaran' => Pembayaran::where('sekolah_id', $sekolahId)
-                ->where('status', 'lunas')->where('bulan', $bulan)->where('tahun', $tahun)->sum('jumlah'),
-            ...$this->ringkasanKas(null, $bulan, $tahun, $sekolahId),
-            'bulan'           => $bulan,
-            'tahun'           => $tahun,
-            'grafikHadir'     => DataGrafik::kehadiran(null, $sekolahId),
-            'meterBayar'      => DataGrafik::pembayaranBulanIni(null, $sekolahId),
+                ->where('status', 'lunas')->tap($this->diPeriode($periode))->sum('jumlah'),
+            ...$this->ringkasanKas(null, $periode, $sekolahId),
+            'grafikHadir'     => DataGrafik::kehadiran(null, $sekolahId, $periode),
+            'meterBayar'      => DataGrafik::pembayaran(null, $sekolahId, $periode),
         ]);
     }
 
     /* ==================================================
      | BENDAHARA: keuangan cabangnya
      |================================================== */
-    private function dashboardBendahara(User $user, int $bulan, int $tahun)
+    private function dashboardBendahara(User $user, Periode $periode)
     {
         $cabangId = $user->cabang_id;
         $pembayaran = fn () => Pembayaran::query()
@@ -123,20 +122,18 @@ class DashboardController extends Controller
                 ->orWhereHas('homePrivate', fn ($h) => $h->where('cabang_id', $cabangId))));
 
         return view('dashboard-bendahara', [
-            'pembayaranBelum' => $pembayaran()->where('status', 'belum')->count(),
-            'pembayaranLunas' => $pembayaran()->where('status', 'lunas')->count(),
-            ...$this->ringkasanKas($cabangId, $bulan, $tahun),
-            'bulan'           => $bulan,
-            'tahun'           => $tahun,
-            'grafikKas'       => DataGrafik::arusKas($cabangId),
-            'meterBayar'      => DataGrafik::pembayaranBulanIni($cabangId),
+            'pembayaranBelum' => $pembayaran()->where('status', 'belum')->tap($this->diPeriode($periode))->count(),
+            'pembayaranLunas' => $pembayaran()->where('status', 'lunas')->tap($this->diPeriode($periode))->count(),
+            ...$this->ringkasanKas($cabangId, $periode),
+            'grafikKas'       => DataGrafik::arusKas($cabangId, null, $periode),
+            'meterBayar'      => DataGrafik::pembayaran($cabangId, null, $periode),
         ]);
     }
 
     /* ==================================================
      | SEKRETARIS: jadwal & rapor cabangnya
      |================================================== */
-    private function dashboardSekretaris(User $user, int $bulan, int $tahun)
+    private function dashboardSekretaris(User $user, Periode $periode)
     {
         $cabangId = $user->cabang_id;
         $tugas  = fn () => RaporTugas::query()->when($cabangId, fn ($q) => $q->where('cabang_id', $cabangId));
@@ -154,9 +151,7 @@ class DashboardController extends Controller
             'totalJadwal'           => $jadwal()->count(),
             'jadwalHariIni'         => $jadwal()->whereDate('tanggal_mulai', Carbon::today())->count(),
             'jadwalMingguIni'       => $jadwal()->whereBetween('tanggal_mulai', [now()->startOfWeek(), now()->endOfWeek()])->count(),
-            'bulan'                 => $bulan,
-            'tahun'                 => $tahun,
-            'grafikHadir'           => DataGrafik::kehadiran($cabangId),
+            'grafikHadir'           => DataGrafik::kehadiran($cabangId, null, $periode),
             'grafikRapor'           => DataGrafik::statusRapor($cabangId),
         ]);
     }
@@ -225,14 +220,20 @@ class DashboardController extends Controller
         ]);
     }
 
+    /** Batasi tagihan pembayaran ke periode: tahunnya, dan bulannya bila bukan "semua bulan". */
+    private function diPeriode(Periode $periode): \Closure
+    {
+        return fn (Builder $q) => $q->where('tahun', $periode->tahun)
+            ->when($periode->bulan, fn (Builder $w) => $w->where('bulan', $periode->bulan));
+    }
+
     /** @return array{uangMasuk: float, uangKeluar: float, saldo: float} */
-    private function ringkasanKas(?int $cabangId, int $bulan, int $tahun, ?int $sekolahId = null): array
+    private function ringkasanKas(?int $cabangId, Periode $periode, ?int $sekolahId = null): array
     {
         $total = Keuangan::query()
             ->when($cabangId, fn ($q) => $q->where('cabang_id', $cabangId))
             ->when($sekolahId, fn ($q) => $q->where('sekolah_id', $sekolahId))
-            ->whereMonth('tanggal', $bulan)
-            ->whereYear('tanggal', $tahun)
+            ->whereBetween('tanggal', [$periode->awal()->toDateString(), $periode->akhir()->toDateString()])
             ->selectRaw("SUM(CASE WHEN tipe = 'masuk' THEN jumlah ELSE 0 END) as masuk,
                          SUM(CASE WHEN tipe = 'keluar' THEN jumlah ELSE 0 END) as keluar")
             ->first();

@@ -13,6 +13,8 @@ use Database\Seeders\PermissionSeeder;
 */
 
 beforeEach(function () {
+    // jam tetap: jadwal "sedang berlangsung" dibuat dari jam sekarang ±1 jam, yang melewati tengah malam bila tes jalan pukul 23.xx
+    \Carbon\Carbon::setTestNow('2026-12-20 10:00:00');
     $this->seed(PermissionSeeder::class);
     $this->cjr = Cabang::create(['nama_cabang' => 'CIANJUR', 'kode_cabang' => 'CJR001']);
     $this->sekolah = Sekolah::create([
@@ -36,6 +38,8 @@ beforeEach(function () {
     $this->simpan = fn (User $u, array $isian) => $this->actingAs($u)
         ->postJson(route('absensi.langsung.simpan', $this->jadwal), $isian);
 });
+
+afterEach(fn () => \Carbon\Carbon::setTestNow());
 
 function statusDi(Peserta $p): ?string
 {

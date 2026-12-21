@@ -6,25 +6,23 @@ Dashboard Bendahara
 
 @section('content')
 
-@php
-    $periode = \Carbon\Carbon::create()->month((int) $bulan)->translatedFormat('F') . ' ' . $tahun;
-@endphp
+<x-filter-periode :periode="$periode" :pilihan-tahun="$pilihanTahun" />
 
 {{-- ================= RINGKASAN KEUANGAN ================= --}}
-<x-finance-summary :uang-masuk="$uangMasuk" :uang-keluar="$uangKeluar" :saldo="$saldo" :periode="$periode" />
+<x-finance-summary :uang-masuk="$uangMasuk" :uang-keluar="$uangKeluar" :saldo="$saldo" :periode="$periode->label()" />
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 mb-8">
-    <x-grafik class="lg:col-span-2" judul="Arus kas 6 bulan terakhir"
+    <x-grafik class="lg:col-span-2" :judul="'Arus kas · ' . $periode->judulTren()"
         :label="$grafikKas['label']" format="rupiah"
         :seri="[['nama' => 'Kas masuk', 'data' => $grafikKas['masuk']], ['nama' => 'Kas keluar', 'data' => $grafikKas['keluar']]]" />
-    <x-meter-pembayaran :data="$meterBayar" />
+    <x-meter-pembayaran :data="$meterBayar" :periode="$periode" />
 </div>
 
 {{-- ================= STATUS PEMBAYARAN ================= --}}
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-8">
-    <x-stat-card size="lg" label="Belum Lunas" :value="$pembayaranBelum" icon="alert-circle"
+    <x-stat-card size="lg" label="Belum Lunas" :caption="$periode->label()" :value="$pembayaranBelum" icon="alert-circle"
         :href="route('pembayaran.index') . '?status=belum'" />
-    <x-stat-card size="lg" label="Lunas" :value="$pembayaranLunas" icon="check-circle"
+    <x-stat-card size="lg" label="Lunas" :caption="$periode->label()" :value="$pembayaranLunas" icon="check-circle"
         :href="route('pembayaran.index') . '?status=lunas'" />
 </div>
 

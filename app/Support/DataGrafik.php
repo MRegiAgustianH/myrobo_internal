@@ -12,17 +12,11 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Data untuk chart dashboard. Setiap fungsi menerima batas cabang/sekolah
- * yang sudah ditentukan oleh controller, jadi data cabang lain tidak ikut.
+ * yang sudah ditentukan oleh controller, jadi data cabang lain tidak ikut,
+ * dan periode dari filter dashboard (bawaan: bulan ini).
  */
 final class DataGrafik
 {
-    /** @return array<int, CarbonImmutable> awal bulan, dari yang terlama */
-    private static function bulanTerakhir(int $jumlah): array
-    {
-        $awal = CarbonImmutable::now()->startOfMonth();
-
-        return collect(range($jumlah - 1, 0))->map(fn ($i) => $awal->subMonths($i))->all();
-    }
 
     private static function labelBulan(array $bulan): array
     {
@@ -30,17 +24,18 @@ final class DataGrafik
     }
 
     /**
-     * Kas masuk vs keluar per bulan.
+     * Kas masuk vs keluar per bulan, untuk bulan-bulan tren periode.
      * @return array{label: string[], masuk: int[], keluar: int[]}
      */
-    public static function arusKas(?int $cabangId = null, ?int $sekolahId = null, int $jumlahBulan = 6): array
+    public static function arusKas(?int $cabangId = null, ?int $sekolahId = null, ?Periode $periode = null): array
     {
-        $bulan = self::bulanTerakhir($jumlahBulan);
+        $periode ??= Periode::bulanIni();
+        $bulan = $periode->bulanGrafik();
 
         $baris = Keuangan::query()
             ->when($cabangId, fn (Builder $q) => $q->where('cabang_id', $cabangId))
             ->when($sekolahId, fn (Builder $q) => $q->where('sekolah_id', $sekolahId))
-            ->where('tanggal', '>=', $bulan[0]->toDateString())
+            ->whereBetween('tanggal', [$bulan[0]->toDateString(), $periode->akhir()->toDateString()])
             ->selectRaw('YEAR(tanggal) as th, MONTH(tanggal) as bl, tipe, SUM(jumlah) as total')
             ->groupBy('th', 'bl', 'tipe')
             ->get()
@@ -61,15 +56,16 @@ final class DataGrafik
      * Bulan tanpa absensi bernilai null supaya garis terputus, bukan jatuh ke 0%.
      * @return array{label: string[], persen: array<int, float|null>, jumlah: int[]}
      */
-    public static function kehadiran(?int $cabangId = null, ?int $sekolahId = null, int $jumlahBulan = 6): array
+    public static function kehadiran(?int $cabangId = null, ?int $sekolahId = null, ?Periode $periode = null): array
     {
-        $bulan = self::bulanTerakhir($jumlahBulan);
+        $periode ??= Periode::bulanIni();
+        $bulan = $periode->bulanGrafik();
 
         $baris = Absensi::query()
             ->join('jadwals', 'jadwals.id', '=', 'absensis.jadwal_id')
             ->when($cabangId, fn (Builder $q) => $q->where('jadwals.cabang_id', $cabangId))
             ->when($sekolahId, fn (Builder $q) => $q->where('jadwals.sekolah_id', $sekolahId))
-            ->where('absensis.tanggal', '>=', $bulan[0]->toDateString())
+            ->whereBetween('absensis.tanggal', [$bulan[0]->toDateString(), $periode->akhir()->toDateString()])
             // baris yang pesertanya sudah dihapus (peserta_id & home_private_id kosong) tidak dihitung
             ->where(fn (Builder $q) => $q->whereNotNull('absensis.peserta_id')->orWhereNotNull('absensis.home_private_id'))
             ->selectRaw("YEAR(absensis.tanggal) as th, MONTH(absensis.tanggal) as bl,
@@ -89,16 +85,16 @@ final class DataGrafik
     }
 
     /**
-     * Status pembayaran bulanan pada bulan berjalan.
+     * Status pembayaran pada periode (per bulan: tagihan bulan itu; setahun: semua tagihan tahun itu).
      * @return array{lunas: int, belum: int, total: int, persen: float|null}
      */
-    public static function pembayaranBulanIni(?int $cabangId = null, ?int $sekolahId = null): array
+    public static function pembayaran(?int $cabangId = null, ?int $sekolahId = null, ?Periode $periode = null): array
     {
-        $sekarang = now();
+        $periode ??= Periode::bulanIni();
 
         $hitung = Pembayaran::query()
-            ->where('bulan', $sekarang->month)
-            ->where('tahun', $sekarang->year)
+            ->where('tahun', $periode->tahun)
+            ->when($periode->bulan, fn (Builder $q) => $q->where('bulan', $periode->bulan))
             ->when($sekolahId, fn (Builder $q) => $q->where('sekolah_id', $sekolahId))
             ->when($cabangId, fn (Builder $q) => $q->where(fn ($w) => $w
                 ->whereHas('sekolah', fn ($s) => $s->where('cabang_id', $cabangId))
@@ -119,18 +115,17 @@ final class DataGrafik
     }
 
     /**
-     * Kas masuk bulan berjalan per cabang (untuk superadmin).
+     * Kas masuk per cabang pada periode (untuk superadmin).
      * @return array{label: string[], nilai: int[]}
      */
-    public static function kasMasukPerCabang(): array
+    public static function kasMasukPerCabang(?Periode $periode = null): array
     {
-        $sekarang = now();
+        $periode ??= Periode::bulanIni();
 
         $cabangs = Cabang::orderBy('nama_cabang')->get(['id', 'nama_cabang']);
         $total = Keuangan::query()
             ->where('tipe', 'masuk')
-            ->whereYear('tanggal', $sekarang->year)
-            ->whereMonth('tanggal', $sekarang->month)
+            ->whereBetween('tanggal', [$periode->awal()->toDateString(), $periode->akhir()->toDateString()])
             ->selectRaw('cabang_id, SUM(jumlah) as total')
             ->groupBy('cabang_id')
             ->pluck('total', 'cabang_id');
