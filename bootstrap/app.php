@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../app/Helpers/PermissionHelper.php';
+require_once __DIR__ . '/../app/Helpers/SitusHelper.php';
 
 use Illuminate\Foundation\Application;
 use App\Http\Middleware\RoleMiddleware;
@@ -10,9 +11,15 @@ use Illuminate\Foundation\Configuration\Middleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        // Sistem internal di /internal, website publik di akar domain.
+        then: function () {
+            \Illuminate\Support\Facades\Route::middleware('web')->prefix('internal')
+                ->group(base_path('routes/web.php'));
+            \Illuminate\Support\Facades\Route::middleware('web')
+                ->group(base_path('routes/situs.php'));
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
@@ -27,5 +34,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Kiriman melebihi post_max_size (mis. banyak foto HP sekaligus): kembali ke form dengan pesan jelas.
+        $exceptions->render(function (\Illuminate\Http\Exceptions\PostTooLargeException $e) {
+            return redirect()->back()->withErrors([
+                'unggahan' => 'Ukuran file yang dikirim melebihi batas server. Unggah lebih sedikit foto sekaligus atau perkecil ukurannya.',
+            ]);
+        });
     })->create();

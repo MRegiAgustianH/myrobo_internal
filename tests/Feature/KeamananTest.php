@@ -51,14 +51,14 @@ beforeEach(function () {
 test('tamu tidak bisa mengunduh rekap absensi', function (string $url) {
     $this->get($url)->assertRedirect(route('login'));
 })->with([
-    'pdf'   => '/absensi/rekap/export-pdf',
-    'excel' => '/absensi/rekap/export-excel',
-    'filter'=> '/rekap-absensi/filter',
+    'pdf'   => '/internal/absensi/rekap/export-pdf',
+    'excel' => '/internal/absensi/rekap/export-excel',
+    'filter'=> '/internal/rekap-absensi/filter',
 ]);
 
 test('pendaftaran akun publik ditutup', function () {
-    $this->get('/register')->assertNotFound();
-    $this->post('/register', [
+    $this->get('/internal/register')->assertNotFound();
+    $this->post('/internal/register', [
         'name' => 'Penyusup', 'username' => 'penyusup', 'email' => 'x@x.com',
         'password' => 'rahasia123', 'password_confirmation' => 'rahasia123',
     ])->assertNotFound();
@@ -70,11 +70,11 @@ test('pendaftaran akun publik ditutup', function () {
 test('instruktur tidak bisa melihat data keuangan dan pembayaran', function (string $url) {
     $this->actingAs(buatUser('instruktur', $this->cjr))->get($url)->assertForbidden();
 })->with([
-    '/pembayaran',
-    '/pembayaran/rekap',
-    '/pembayaran/rekap/export-pdf',
-    '/pembayaran/rekap/export-excel',
-    '/pembayaran/invoice',
+    '/internal/pembayaran',
+    '/internal/pembayaran/rekap',
+    '/internal/pembayaran/rekap/export-pdf',
+    '/internal/pembayaran/rekap/export-excel',
+    '/internal/pembayaran/invoice',
 ]);
 
 test('instruktur tidak bisa menambah atau menghapus modul materi', function () {
@@ -145,9 +145,9 @@ test('instruktur tidak bisa membuka tugas rapor instruktur lain', function () {
 test('admin cabang tidak bisa mengelola cabang dan hak akses', function () {
     $admin = buatUser('admin_cabang', $this->cjr);
 
-    $this->actingAs($admin)->get('/cabang')->assertForbidden();
-    $this->actingAs($admin)->get('/permissions')->assertForbidden();
-    $this->actingAs($admin)->put('/permissions', [])->assertForbidden();
+    $this->actingAs($admin)->get('/internal/cabang')->assertForbidden();
+    $this->actingAs($admin)->get('/internal/permissions')->assertForbidden();
+    $this->actingAs($admin)->put('/internal/permissions', [])->assertForbidden();
 });
 
 test('admin cabang tidak bisa mengubah akun superadmin', function () {
@@ -212,7 +212,7 @@ test('admin sekolah tidak bisa mengunduh absensi sekolah lain', function () {
     $adminSekolah = buatUser('admin_sekolah', $this->cjr, $this->sekolahCjr);
 
     $this->actingAs($adminSekolah)
-        ->get('/absensi/rekap/export-pdf?sekolah_id=' . $this->sekolahBdg->id)
+        ->get('/internal/absensi/rekap/export-pdf?sekolah_id=' . $this->sekolahBdg->id)
         ->assertForbidden();
 });
 
@@ -220,7 +220,7 @@ test('admin sekolah tidak bisa mencetak invoice sekolah lain', function () {
     $adminSekolah = buatUser('admin_sekolah', $this->cjr, $this->sekolahCjr);
 
     $this->actingAs($adminSekolah)
-        ->get('/pembayaran/invoice/pdf?jenis_peserta=sekolah&mode=bulanan&bulan=1&tahun=2026&sekolah_id=' . $this->sekolahBdg->id)
+        ->get('/internal/pembayaran/invoice/pdf?jenis_peserta=sekolah&mode=bulanan&bulan=1&tahun=2026&sekolah_id=' . $this->sekolahBdg->id)
         ->assertForbidden();
 });
 
@@ -230,14 +230,14 @@ test('role tanpa baris hak akses ditolak, bukan diizinkan', function () {
     Permission::where('role', 'bendahara')->where('module', 'keuangan')->delete();
     $bendahara = buatUser('bendahara', $this->cjr);
 
-    $this->actingAs($bendahara)->get('/keuangan')->assertForbidden();
+    $this->actingAs($bendahara)->get('/internal/keuangan')->assertForbidden();
 });
 
 test('admin lama tetap punya akses penuh setelah migrasi', function () {
     $admin = buatUser('admin', $this->cjr);
 
-    $this->actingAs($admin)->get('/keuangan')->assertOk();
-    $this->actingAs($admin)->get('/users')->assertOk();
+    $this->actingAs($admin)->get('/internal/keuangan')->assertOk();
+    $this->actingAs($admin)->get('/internal/users')->assertOk();
 });
 
 test('admin lama bisa disunting tanpa harus mengganti role', function () {
@@ -258,10 +258,10 @@ test('login dikunci setelah 5 kali salah password', function () {
     $user = buatUser('instruktur', $this->cjr);
 
     foreach (range(1, 5) as $_) {
-        $this->post('/login', ['username' => $user->username, 'password' => 'salah']);
+        $this->post('/internal/login', ['username' => $user->username, 'password' => 'salah']);
     }
 
-    $this->post('/login', ['username' => $user->username, 'password' => 'password'])
+    $this->post('/internal/login', ['username' => $user->username, 'password' => 'password'])
         ->assertSessionHasErrors('username');
     $this->assertGuest();
 });

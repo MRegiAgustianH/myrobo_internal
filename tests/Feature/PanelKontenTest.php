@@ -1,0 +1,189 @@
+<?php
+
+use App\Models\Cabang;
+use App\Models\Situs\Faq;
+use App\Models\Situs\Kompetisi;
+use App\Models\Situs\Kursus;
+use App\Models\Situs\Mitra;
+use App\Models\Situs\Pengaturan;
+use App\Models\User;
+use Database\Seeders\PermissionSeeder;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
+
+beforeEach(function () {
+    $this->seed(PermissionSeeder::class);
+    Storage::fake('public');
+    $this->m = User::factory()->create(['role' => 'marketing']);
+});
+
+test('marketing menambah FAQ dua bahasa', function () {
+    $this->actingAs($this->m)->post(route('konten.daftar.store', 'faq'), [
+        'pertanyaan_id' => 'Mulai usia berapa?', 'pertanyaan_en' => 'From what age?',
+        'jawaban_id' => 'Mulai 6 tahun.', 'jawaban_en' => '', 'tampil' => 1,
+    ])->assertSessionHasNoErrors()->assertRedirect(route('konten.daftar.index', 'faq'));
+
+    $faq = Faq::sole();
+    expect($faq->teks('jawaban', 'en'))->toBe('Mulai 6 tahun.')
+        ->and($faq->teks('pertanyaan', 'en'))->toBe('From what age?')
+        ->and($faq->tampil)->toBeTrue();
+});
+
+test('isian ID wajib, EN opsional', function () {
+    $this->actingAs($this->m)->post(route('konten.daftar.store', 'faq'), ['pertanyaan_en' => 'x'])
+        ->assertSessionHasErrors(['pertanyaan_id', 'jawaban_id']);
+    expect(Faq::count())->toBe(0);
+});
+
+test('ubah dan sembunyikan item', function () {
+    $faq = Faq::create(['pertanyaan_id' => 'Lama', 'jawaban_id' => 'x']);
+    $this->actingAs($this->m)->put(route('konten.daftar.update', ['faq', $faq->id]), [
+        'pertanyaan_id' => 'Baru', 'jawaban_id' => 'y',
+    ])->assertSessionHasNoErrors();
+    $faq->refresh();
+    expect($faq->pertanyaan_id)->toBe('Baru')->and($faq->tampil)->toBeFalse();
+});
+
+test('hapus item ikut menghapus gambarnya', function () {
+    $this->actingAs($this->m)->post(route('konten.daftar.store', 'mitra'), [
+        'nama' => 'SDN 1 Cianjur', 'logo' => UploadedFile::fake()->image('logo.png', 400, 200), 'tampil' => 1,
+    ])->assertSessionHasNoErrors();
+    $mitra = Mitra::sole();
+    Storage::disk('public')->assertExists($mitra->logo);
+
+    $this->actingAs($this->m)->delete(route('konten.daftar.destroy', ['mitra', $mitra->id]))->assertRedirect();
+    expect(Mitra::count())->toBe(0);
+    Storage::disk('public')->assertMissing($mitra->logo);
+});
+
+test('ganti gambar menghapus gambar lama, tanpa unggahan gambar lama tetap', function () {
+    $this->actingAs($this->m)->post(route('konten.daftar.store', 'mitra'), [
+        'nama' => 'SDN 1', 'logo' => UploadedFile::fake()->image('a.png'), 'tampil' => 1,
+    ]);
+    $lama = Mitra::sole()->logo;
+
+    $this->actingAs($this->m)->put(route('konten.daftar.update', ['mitra', Mitra::sole()->id]), ['nama' => 'SDN 1 Baru', 'tampil' => 1]);
+    expect(Mitra::sole()->logo)->toBe($lama);
+
+    $this->actingAs($this->m)->put(route('konten.daftar.update', ['mitra', Mitra::sole()->id]), [
+        'nama' => 'SDN 1 Baru', 'logo' => UploadedFile::fake()->image('b.png'), 'tampil' => 1,
+    ]);
+    expect(Mitra::sole()->logo)->not->toBe($lama);
+    Storage::disk('public')->assertMissing($lama);
+});
+
+test('unggahan terlalu besar atau HEIC ditolak dengan pesan', function () {
+    $this->actingAs($this->m)->post(route('konten.daftar.store', 'mitra'), [
+        'nama' => 'SDN 1', 'logo' => UploadedFile::fake()->create('logo.heic', 200, 'image/heic'),
+    ])->assertSessionHasErrors('logo');
+    $this->actingAs($this->m)->post(route('konten.daftar.store', 'mitra'), [
+        'nama' => 'SDN 1', 'logo' => UploadedFile::fake()->image('logo.jpg')->size(11000),
+    ])->assertSessionHasErrors('logo');
+    expect(Mitra::count())->toBe(0);
+});
+
+test('jenis yang tidak terdaftar 404', function () {
+    $this->actingAs($this->m)->get('/internal/konten-website/daftar/users')->assertNotFound();
+});
+
+test('urutan bisa diubah', function () {
+    $a = Faq::create(['pertanyaan_id' => 'A', 'jawaban_id' => 'x', 'urutan' => 0]);
+    $b = Faq::create(['pertanyaan_id' => 'B', 'jawaban_id' => 'x', 'urutan' => 1]);
+    $c = Faq::create(['pertanyaan_id' => 'C', 'jawaban_id' => 'x', 'urutan' => 2]);
+
+    $this->actingAs($this->m)->post(route('konten.daftar.urutan', 'faq'), ['ids' => [$c->id, $a->id, $b->id]])
+        ->assertRedirect();
+    expect(Faq::tampil()->pluck('pertanyaan_id')->all())->toBe(['C', 'A', 'B']);
+});
+
+test('kursus menyimpan poin materi per baris dan slug otomatis', function () {
+    $this->actingAs($this->m)->post(route('konten.daftar.store', 'kursus'), [
+        'nama_id' => 'Basic Novice', 'deskripsi_id' => 'Level awal', 'poin_id' => "Merakit\nMenggerakkan motor\n", 'usia' => '5-7 tahun', 'tampil' => 1,
+    ])->assertSessionHasNoErrors();
+    $k = Kursus::sole();
+    expect($k->slug)->toBe('basic-novice')->and($k->daftarPoin('id'))->toBe(['Merakit', 'Menggerakkan motor']);
+});
+
+test('belajar dan metode memakai tabel yang sama dengan jenis berbeda', function () {
+    $this->actingAs($this->m)->post(route('konten.daftar.store', 'metode'), ['judul_id' => 'Rakit', 'deskripsi_id' => 'x', 'tampil' => 1]);
+    $this->actingAs($this->m)->post(route('konten.daftar.store', 'belajar'), ['judul_id' => 'Mekanika', 'deskripsi_id' => 'x', 'tampil' => 1]);
+    expect(\App\Models\Situs\Materi::where('jenis', 'metode')->pluck('judul_id')->all())->toBe(['Rakit']);
+    $this->actingAs($this->m)->get(route('konten.daftar.index', 'metode'))->assertSee('Rakit')->assertDontSee('Mekanika');
+});
+
+test('koordinat lokasi divalidasi', function () {
+    $this->actingAs($this->m)->post(route('konten.daftar.store', 'lokasi'), ['nama' => 'Cianjur', 'lat' => '200', 'lng' => '107'])
+        ->assertSessionHasErrors('lat');
+});
+
+test('kompetisi dengan foto dan juara', function () {
+    $this->actingAs($this->m)->post(route('konten.kompetisi.store'), [
+        'nama_id' => 'CROC 2026', 'tanggal' => '2026-11-20', 'deskripsi_id' => 'Lomba coding robotik', 'tampil' => 1, 'di_beranda' => 1,
+        'sampul' => UploadedFile::fake()->image('sampul.jpg', 2400, 1600),
+    ])->assertSessionHasNoErrors();
+    $k = Kompetisi::sole();
+    expect($k->slug)->toBe('croc-2026')->and($k->di_beranda)->toBeTrue();
+
+    $this->actingAs($this->m)->post(route('konten.kompetisi.foto.store', $k), [
+        'foto' => [UploadedFile::fake()->image('1.jpg'), UploadedFile::fake()->image('2.jpg')],
+    ])->assertSessionHasNoErrors();
+    $this->actingAs($this->m)->post(route('konten.kompetisi.juara.store', $k), [
+        'nama' => 'Ershafiq Avisha Alvariandra', 'peringkat' => 'Juara 3', 'kategori_id' => 'Fast Build Expert',
+    ])->assertSessionHasNoErrors();
+
+    expect($k->foto()->count())->toBe(2)->and($k->juara()->sole()->peringkat)->toBe('Juara 3');
+
+    $foto = $k->foto()->first();
+    $this->actingAs($this->m)->delete(route('konten.kompetisi.foto.destroy', [$k, $foto->id]))->assertRedirect();
+    Storage::disk('public')->assertMissing($foto->path);
+    expect($k->foto()->count())->toBe(1);
+});
+
+test('halaman ubah kompetisi terbuka lewat slug', function () {
+    $k = Kompetisi::create(['nama_id' => 'CROC 2026']);
+    $this->actingAs($this->m)->get(route('konten.kompetisi.edit', $k))->assertOk()->assertSee('CROC 2026');
+});
+
+test('pengaturan WA tersimpan dan cache situs dibersihkan', function () {
+    Cache::put('situs.beranda.id', 'lama');
+    expect(Pengaturan::ambil('wa_nomor'))->toBeNull();
+
+    $this->actingAs($this->m)->put(route('konten.pengaturan.update'), [
+        'wa_nomor' => '0812-3456-7890', 'wa_pesan_id' => 'Halo', 'instagram' => 'https://www.instagram.com/myrobo_official',
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    expect(Pengaturan::ambil('wa_nomor'))->toBe('0812-3456-7890')
+        ->and(Cache::has('situs.beranda.id'))->toBeFalse();
+});
+
+test('nomor WA dan URL media sosial divalidasi', function () {
+    $this->actingAs($this->m)->put(route('konten.pengaturan.update'), ['wa_nomor' => 'halo', 'instagram' => 'bukan url'])
+        ->assertSessionHasErrors(['wa_nomor', 'instagram']);
+});
+
+test('role lain tidak bisa membuka atau mengubah panel konten', function () {
+    $cabang = Cabang::create(['nama_cabang' => 'CIANJUR', 'kode_cabang' => 'CJR001']);
+    foreach (['admin_cabang', 'instruktur', 'bendahara'] as $role) {
+        $u = User::factory()->create(['role' => $role, 'cabang_id' => $cabang->id]);
+        $this->actingAs($u)->get(route('konten.daftar.index', 'faq'))->assertForbidden();
+        $this->actingAs($u)->post(route('konten.daftar.store', 'faq'), ['pertanyaan_id' => 'x', 'jawaban_id' => 'y'])->assertForbidden();
+    }
+    expect(Faq::count())->toBe(0);
+});
+
+test('daftar kosong menampilkan pesan kosong', function () {
+    $this->actingAs($this->m)->get(route('konten.daftar.index', 'testimoni'))
+        ->assertOk()->assertSee('Belum ada testimoni');
+});
+
+test('ringkasan panel menampilkan jumlah per jenis', function () {
+    Faq::create(['pertanyaan_id' => 'A', 'jawaban_id' => 'x']);
+    $this->actingAs($this->m)->get(route('konten.index'))
+        ->assertOk()->assertSee('FAQ')->assertSee(route('konten.daftar.index', 'faq'), false)->assertSee(route('konten.kompetisi.index'), false);
+});
+
+test('simpan konten tercatat di log aktivitas', function () {
+    $this->actingAs($this->m)->post(route('konten.daftar.store', 'faq'), ['pertanyaan_id' => 'A', 'jawaban_id' => 'x', 'tampil' => 1]);
+    expect(\App\Models\ActivityLog::where('user_id', $this->m->id)->exists())->toBeTrue();
+});

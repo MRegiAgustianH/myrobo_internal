@@ -200,7 +200,7 @@ function openEditModal(data) {
         html: homePrivateForm(data),
         showConfirmButton: false,
         width: 600,
-        footer: modalActions(`/home-private/${data.id}`, 'PUT')
+        footer: modalActions(`${window.INTERNAL_BASE}/home-private/${data.id}`, 'PUT')
     });
 }
 
@@ -259,7 +259,7 @@ function confirmDelete(id) {
         if (res.isConfirmed) {
             const form = document.createElement('form');
             form.method = 'POST';
-            form.action = `/home-private/${id}`;
+            form.action = `${window.INTERNAL_BASE}/home-private/${id}`;
             form.innerHTML = `
                 <input type="hidden" name="_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="_method" value="DELETE">

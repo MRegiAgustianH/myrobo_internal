@@ -189,7 +189,7 @@ function openEditModal(data) {
         html: schoolForm(data),
         showConfirmButton: false,
         width: 650,
-        footer: actionButtons(`/sekolah/${data.id}`, 'PUT')
+        footer: actionButtons(`${window.INTERNAL_BASE}/sekolah/${data.id}`, 'PUT')
     });
 }
 

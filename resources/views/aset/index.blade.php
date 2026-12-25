@@ -195,7 +195,7 @@ Data Aset
 <div x-show="terbuka" x-cloak class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/40 p-4 overflow-y-auto"
      @keydown.escape.window="terbuka = false">
     <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl" @click.outside="terbuka = false">
-        <form method="POST" :action="form.id ? '{{ url('aset') }}/' + form.id : '{{ route('aset.store') }}'">
+        <form method="POST" :action="form.id ? '{{ url('internal/aset') }}/' + form.id : '{{ route('aset.store') }}'">
             @csrf
             <template x-if="form.id"><input type="hidden" name="_method" value="PUT"></template>
             <input type="hidden" name="_aset_id" :value="form.id">

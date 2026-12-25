@@ -72,7 +72,7 @@ test('manajer inventaris tidak bisa memindahkan aset ke cabang lain', function (
 });
 
 test('manajer inventaris hanya bisa membuka dashboard dan data aset', function () {
-    $this->actingAs($this->manajer)->get('/dashboard')->assertOk()->assertSee('Nilai aset per kategori');
+    $this->actingAs($this->manajer)->get('/internal/dashboard')->assertOk()->assertSee('Nilai aset per kategori');
     $this->actingAs($this->manajer)->get(route('aset.index'))->assertOk();
 
     $sekolah = \App\Models\Sekolah::create([
@@ -80,7 +80,7 @@ test('manajer inventaris hanya bisa membuka dashboard dan data aset', function (
     ]);
     $materi = \App\Models\Materi::create(['nama_materi' => 'Robotik']);
 
-    foreach (['/pembayaran', '/keuangan', '/users', '/sekolah', '/rekap-absensi/filter', '/log-aktivitas', '/jadwal'] as $url) {
+    foreach (['/internal/pembayaran', '/internal/keuangan', '/internal/users', '/internal/sekolah', '/internal/rekap-absensi/filter', '/internal/log-aktivitas', '/internal/jadwal'] as $url) {
         $this->actingAs($this->manajer)->get($url)->assertForbidden();
     }
 });

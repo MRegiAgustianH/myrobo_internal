@@ -199,7 +199,7 @@ function openEditModal(data) {
         html: modulForm(data),
         showConfirmButton: false,
         width: 600,
-        footer: actionButtons(`/materi/modul/${data.id}`, 'PUT')
+        footer: actionButtons(`${window.INTERNAL_BASE}/materi/modul/${data.id}`, 'PUT')
     });
 }
 

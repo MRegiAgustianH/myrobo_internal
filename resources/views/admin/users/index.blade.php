@@ -155,7 +155,7 @@ function openEditModal(data) {
         html: userForm(data),
         showConfirmButton: false,
         width: 600,
-        footer: actionButtons(`/users/${data.id}`, 'PUT')
+        footer: actionButtons(`${window.INTERNAL_BASE}/users/${data.id}`, 'PUT')
     });
 }
 
@@ -208,6 +208,7 @@ function userForm(data = {}) {
                 @if(auth()->user()->role === 'superadmin')
                 <option value="superadmin" ${data.role === 'superadmin' ? 'selected' : ''}>Superadmin</option>
                 <option value="admin_cabang" ${data.role === 'admin_cabang' ? 'selected' : ''}>Admin Cabang</option>
+                <option value="marketing" ${data.role === 'marketing' ? 'selected' : ''}>Marketing (konten website)</option>
                 @endif
                 ${data.role === 'admin' ? '<option value="admin" selected>Admin (lama, semua cabang)</option>' : ''}
                 <option value="instruktur" ${data.role === 'instruktur' ? 'selected' : ''}>Instruktur</option>

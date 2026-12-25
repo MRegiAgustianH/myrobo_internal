@@ -338,7 +338,7 @@ function confirmDeleteTugas(id) {
     }).then((result) => {
         if (result.isConfirmed) {
             const form = document.getElementById('deleteForm');
-            form.action = `/admin/rapor-tugas/${id}`;
+            form.action = `${window.INTERNAL_BASE}/admin/rapor-tugas/${id}`;
             form.submit();
         }
     });

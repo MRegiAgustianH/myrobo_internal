@@ -33,12 +33,12 @@ test('dashboard setiap role terbuka tanpa error', function (string $role) {
         'sekolah_id' => $role === 'admin_sekolah' ? $this->sekolah->id : null,
     ]);
 
-    $this->actingAs($user)->get('/dashboard')->assertOk();
+    $this->actingAs($user)->get('/internal/dashboard')->assertOk();
 })->with(['superadmin', 'admin', 'admin_cabang', 'admin_sekolah', 'bendahara', 'sekretaris', 'instruktur']);
 
 test('dashboard superadmin menampilkan chart', function () {
     $this->actingAs(User::factory()->create(['role' => 'superadmin']))
-        ->get('/dashboard')
+        ->get('/internal/dashboard')
         ->assertOk()
         ->assertSee('data-grafik', false)
         ->assertSee('Arus kas')
@@ -48,7 +48,7 @@ test('dashboard superadmin menampilkan chart', function () {
 test('bendahara hanya melihat kas cabangnya sendiri', function () {
     $bendahara = User::factory()->create(['role' => 'bendahara', 'cabang_id' => $this->cjr->id]);
 
-    $this->actingAs($bendahara)->get('/dashboard')
+    $this->actingAs($bendahara)->get('/internal/dashboard')
         ->assertOk()
         ->assertSee('1.000.000')
         ->assertDontSee('7.777.000')
@@ -137,12 +137,12 @@ test('card kas mengikuti bulan terpilih', function () {
     Keuangan::create(['cabang_id' => $this->cjr->id, 'tanggal' => '2026-11-10', 'tipe' => 'masuk', 'kategori' => 'SPP', 'jumlah' => 500_000]);
     $admin = User::factory()->create(['role' => 'superadmin']);
 
-    $this->actingAs($admin)->get('/dashboard?bulan=11&tahun=2026')
+    $this->actingAs($admin)->get('/internal/dashboard?bulan=11&tahun=2026')
         ->assertOk()
         ->assertViewHas('uangMasuk', 500_000.0)
         ->assertSee('November 2026');
 
-    $this->actingAs($admin)->get('/dashboard?bulan=semua&tahun=2026')
+    $this->actingAs($admin)->get('/internal/dashboard?bulan=semua&tahun=2026')
         ->assertViewHas('uangMasuk', 9_277_000.0)
         ->assertSee('Januari–Desember 2026');
 });
@@ -151,7 +151,7 @@ test('admin cabang tetap hanya melihat cabangnya pada periode terpilih', functio
     Keuangan::create(['cabang_id' => $this->bdg->id, 'tanggal' => '2026-11-10', 'tipe' => 'masuk', 'kategori' => 'SPP', 'jumlah' => 3_333_000]);
     $admin = User::factory()->create(['role' => 'admin_cabang', 'cabang_id' => $this->cjr->id]);
 
-    $this->actingAs($admin)->get('/dashboard?bulan=semua&tahun=2026')
+    $this->actingAs($admin)->get('/internal/dashboard?bulan=semua&tahun=2026')
         ->assertViewHas('uangMasuk', 1_000_000.0)
         ->assertDontSee('3.333.000');
 });
@@ -161,9 +161,9 @@ test('card pembayaran lunas dan belum mengikuti periode', function () {
     bayar($this->sekolah->id, 12, 2026, 'belum', $this->peserta->id);
     $bendahara = User::factory()->create(['role' => 'bendahara', 'cabang_id' => $this->cjr->id]);
 
-    $this->actingAs($bendahara)->get('/dashboard?bulan=11&tahun=2026')
+    $this->actingAs($bendahara)->get('/internal/dashboard?bulan=11&tahun=2026')
         ->assertViewHas('pembayaranLunas', 1)->assertViewHas('pembayaranBelum', 0);
-    $this->actingAs($bendahara)->get('/dashboard?bulan=semua&tahun=2026')
+    $this->actingAs($bendahara)->get('/internal/dashboard?bulan=semua&tahun=2026')
         ->assertViewHas('pembayaranLunas', 1)->assertViewHas('pembayaranBelum', 1);
 });
 
@@ -173,7 +173,7 @@ test('filter periode tampil di dashboard yang punya data periodik', function (st
         'sekolah_id' => $role === 'admin_sekolah' ? $this->sekolah->id : null,
     ]);
 
-    $this->actingAs($user)->get('/dashboard?bulan=11&tahun=2026')
+    $this->actingAs($user)->get('/internal/dashboard?bulan=11&tahun=2026')
         ->assertOk()
         ->assertSee('data-filter-periode', false)
         ->assertSee('Bulan ini');
@@ -181,12 +181,12 @@ test('filter periode tampil di dashboard yang punya data periodik', function (st
 
 test('filter periode tidak tampil di dashboard instruktur', function () {
     $this->actingAs(User::factory()->create(['role' => 'instruktur', 'cabang_id' => $this->cjr->id]))
-        ->get('/dashboard')->assertOk()->assertDontSee('data-filter-periode', false);
+        ->get('/internal/dashboard')->assertOk()->assertDontSee('data-filter-periode', false);
 });
 
 test('periode tidak valid di URL tidak membuat error', function () {
     $this->actingAs(User::factory()->create(['role' => 'superadmin']))
-        ->get('/dashboard?bulan=99&tahun=abc')
+        ->get('/internal/dashboard?bulan=99&tahun=abc')
         ->assertOk()
         ->assertViewHas('uangMasuk', 8_777_000.0);
 });

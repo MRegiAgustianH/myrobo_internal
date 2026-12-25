@@ -30,6 +30,7 @@ class ActivityLog extends Model
         'akses'      => 'User & Hak Akses',
         'inventaris' => 'Inventaris',
         'ekspor'     => 'Unduhan',
+        'konten'     => 'Konten Website',
     ];
 
     protected $guarded = ['id'];

@@ -189,7 +189,7 @@ function openEditModal(data) {
         html: materiForm(data),
         showConfirmButton: false,
         width: 600,
-        footer: actionButtons(`/materi/${data.id}`, 'PUT')
+        footer: actionButtons(`${window.INTERNAL_BASE}/materi/${data.id}`, 'PUT')
     });
 }
 

@@ -1,0 +1,79 @@
+@import '@fontsource-variable/fredoka/wght.css';
+@import '@fontsource/poppins/latin-400.css';
+@import '@fontsource/poppins/latin-500.css';
+@import '@fontsource/poppins/latin-600.css';
+
+@config "../../tailwind.site.config.js";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { @apply bg-white text-tinta font-sans antialiased; }
+    h1, h2, h3 { @apply font-judul; }
+    /* fokus keyboard yang jelas di atas latar terang maupun biru tua */
+    :focus-visible { outline: 3px solid #F9CA39; outline-offset: 3px; border-radius: 4px; }
+    .bg-krem :focus-visible, .bg-white :focus-visible { outline-color: #0B2D72; }
+    @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+}
+
+@layer components {
+    /* Tombol stiker: kuning, garis tepi biru tua, bayangan keras. Turun 2px saat ditekan. */
+    .tombol-stiker {
+        @apply inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-tombol
+               bg-kuning text-malam font-semibold border-2 border-malam shadow-stiker
+               transition-[transform,box-shadow] duration-150;
+    }
+    .tombol-stiker:hover { @apply translate-y-[2px] shadow-stiker-tekan; }
+    .tombol-stiker:active { @apply translate-y-[4px] shadow-none; }
+
+    .tombol-garis {
+        @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-tombol
+               border-2 font-semibold transition-colors duration-150;
+    }
+
+    .label-stiker {
+        @apply inline-block px-3 py-1 rounded-[10px] bg-kuning text-malam text-sm font-semibold border-2 border-malam;
+    }
+
+    .wadah { @apply mx-auto w-full max-w-situs px-5 sm:px-8; }
+
+    /* Garis sirkuit: garis tipis cyan dengan titik di ujung (DESIGN.md, motif 2) */
+    .garis-sirkuit { @apply relative h-[2px] bg-sirkuit/70; }
+    .garis-sirkuit::before, .garis-sirkuit::after {
+        content: ''; @apply absolute top-1/2 w-2.5 h-2.5 -translate-y-1/2 rounded-full bg-sirkuit;
+    }
+    .garis-sirkuit::before { left: 0; }
+    .garis-sirkuit::after { right: 0; }
+}
+
+/* Pita logo sekolah mitra berjalan pelan; berhenti saat disorot atau difokus */
+@layer components {
+    .pita-isi { animation: pita-geser 40s linear infinite; }
+    .pita-berjalan:hover .pita-isi, .pita-berjalan:focus-within .pita-isi { animation-play-state: paused; }
+    @media (prefers-reduced-motion: reduce) {
+        .pita-isi { animation: none; }
+        .pita-berjalan { overflow-x: auto; }
+    }
+}
+@keyframes pita-geser { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* Maskot gambar (cadangan tanpa WebGL): naik-turun pelan sekali per 6 detik, mati saat reduced-motion */
+@layer components {
+    .maskot-melayang img { animation: melayang 6s ease-in-out infinite; }
+}
+@keyframes melayang { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+/* Anak tangga level kursus muncul berurutan saat dipasang (urutan dari animationDelay) */
+@layer components {
+    .anak-tangga { animation: naik-tangga 0.5s ease-out both; }
+}
+@keyframes naik-tangga { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
+/* Leaflet: kontrol dan atribusi mengikuti font situs */
+.leaflet-container { font-family: Poppins, ui-sans-serif, system-ui, sans-serif; }

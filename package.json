@@ -9,6 +9,7 @@
     "devDependencies": {
         "@tailwindcss/forms": "^0.5.2",
         "@tailwindcss/vite": "^4.0.0",
+        "@vitejs/plugin-react": "^5.2.0",
         "alpinejs": "^3.4.2",
         "autoprefixer": "^10.4.2",
         "axios": "^1.11.0",
@@ -19,11 +20,19 @@
         "vite": "^7.0.7"
     },
     "dependencies": {
+        "@fontsource-variable/fredoka": "^5.3.1",
+        "@fontsource/poppins": "^5.3.1",
         "@fullcalendar/core": "^6.1.19",
         "@fullcalendar/daygrid": "^6.1.19",
         "@fullcalendar/interaction": "^6.1.19",
         "@fullcalendar/timegrid": "^6.1.19",
+        "@react-three/fiber": "^9.8.2",
         "chart.js": "^4.6.3",
-        "sweetalert2": "^11.26.10"
+        "gsap": "^3.15.1",
+        "leaflet": "^1.9.4",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "sweetalert2": "^11.26.10",
+        "three": "^0.188.0"
     }
 }

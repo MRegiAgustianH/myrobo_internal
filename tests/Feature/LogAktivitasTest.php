@@ -27,8 +27,8 @@ beforeEach(function () {
 // ---------------------------------------------------------------- login
 
 test('login berhasil dan logout tercatat dengan IP', function () {
-    $this->post('/login', ['username' => $this->admin->username, 'password' => 'password']);
-    $this->post('/logout');
+    $this->post('/internal/login', ['username' => $this->admin->username, 'password' => 'password']);
+    $this->post('/internal/logout');
 
     $logs = ActivityLog::where('user_id', $this->admin->id)->orderBy('id')->get();
     expect($logs->pluck('aksi')->all())->toBe(['login', 'logout'])
@@ -37,7 +37,7 @@ test('login berhasil dan logout tercatat dengan IP', function () {
 });
 
 test('login gagal tercatat atas nama akun yang dicoba', function () {
-    $this->post('/login', ['username' => $this->admin->username, 'password' => 'salah']);
+    $this->post('/internal/login', ['username' => $this->admin->username, 'password' => 'salah']);
 
     $log = ActivityLog::where('aksi', 'login_gagal')->sole();
     expect($log->user_id)->toBe($this->admin->id)
@@ -45,14 +45,14 @@ test('login gagal tercatat atas nama akun yang dicoba', function () {
 });
 
 test('login gagal dengan username tidak dikenal tetap tercatat', function () {
-    $this->post('/login', ['username' => 'hacker', 'password' => 'x']);
+    $this->post('/internal/login', ['username' => 'hacker', 'password' => 'x']);
 
     expect(ActivityLog::where('aksi', 'login_gagal')->sole()->deskripsi)->toContain('hacker');
 });
 
 test('penguncian login tercatat', function () {
     foreach (range(1, 6) as $_) {
-        $this->post('/login', ['username' => $this->admin->username, 'password' => 'salah']);
+        $this->post('/internal/login', ['username' => $this->admin->username, 'password' => 'salah']);
     }
 
     expect(ActivityLog::where('aksi', 'dikunci')->exists())->toBeTrue();
@@ -77,13 +77,13 @@ test('perubahan absensi mencatat nilai sebelum dan sesudah', function () {
 });
 
 test('menandai lunas tercatat, baris belum bayar otomatis tidak', function () {
-    $this->actingAs($this->admin)->post('/pembayaran', [
+    $this->actingAs($this->admin)->post('/internal/pembayaran', [
         'mode' => 'bulanan', 'bulan' => 12, 'tahun' => 2026,
         'pembayaran' => [$this->peserta->id => ['jenis' => 'sekolah', 'sekolah_id' => $this->sekolah->id]],
     ]);
     expect(ActivityLog::where('kategori', 'pembayaran')->count())->toBe(0);
 
-    $this->actingAs($this->admin)->post('/pembayaran', [
+    $this->actingAs($this->admin)->post('/internal/pembayaran', [
         'mode' => 'bulanan', 'bulan' => 12, 'tahun' => 2026,
         'pembayaran' => [$this->peserta->id => ['jenis' => 'sekolah', 'sekolah_id' => $this->sekolah->id, 'status' => '1']],
     ]);
@@ -105,7 +105,7 @@ test('pembayaran tidak bisa dicatat ke cabang lain lewat form', function () {
     ]);
     $pesertaBdg = Peserta::create(['sekolah_id' => $sekolahBdg->id, 'nama' => 'Ani', 'jenis_kelamin' => 'P']);
 
-    $this->actingAs($this->admin)->post('/pembayaran', [
+    $this->actingAs($this->admin)->post('/internal/pembayaran', [
         'mode' => 'bulanan', 'bulan' => 12, 'tahun' => 2026,
         'pembayaran' => [$pesertaBdg->id => ['jenis' => 'sekolah', 'sekolah_id' => $this->sekolah->id, 'status' => '1']],
     ])->assertForbidden();
@@ -129,7 +129,7 @@ test('perubahan password dicatat tanpa menyimpan nilainya', function () {
 });
 
 test('unduhan rekap absensi tercatat', function () {
-    $this->actingAs($this->admin)->get('/absensi/rekap/export-pdf?sekolah_id=' . $this->sekolah->id)->assertOk();
+    $this->actingAs($this->admin)->get('/internal/absensi/rekap/export-pdf?sekolah_id=' . $this->sekolah->id)->assertOk();
 
     $log = ActivityLog::where('kategori', 'ekspor')->sole();
     expect($log->deskripsi)->toContain('rekap absensi')->toContain('SD Kreatif');
@@ -155,13 +155,13 @@ test('admin cabang hanya melihat log cabangnya', function () {
     ActivityLog::create(['kategori' => 'auth', 'aksi' => 'login', 'deskripsi' => 'log-cianjur', 'cabang_id' => $this->cjr->id]);
     ActivityLog::create(['kategori' => 'auth', 'aksi' => 'login', 'deskripsi' => 'log-bandung', 'cabang_id' => $this->bdg->id]);
 
-    $this->actingAs($this->admin)->get('/log-aktivitas')
+    $this->actingAs($this->admin)->get('/internal/log-aktivitas')
         ->assertOk()->assertSee('log-cianjur')->assertDontSee('log-bandung');
 });
 
 test('role selain admin tidak bisa membuka log', function (string $role) {
     $user = User::factory()->create(['role' => $role, 'cabang_id' => $this->cjr->id]);
-    $this->actingAs($user)->get('/log-aktivitas')->assertForbidden();
+    $this->actingAs($user)->get('/internal/log-aktivitas')->assertForbidden();
 })->with(['instruktur', 'bendahara', 'sekretaris', 'admin_sekolah']);
 
 test('log lebih dari dua tahun dihapus oleh model:prune', function () {

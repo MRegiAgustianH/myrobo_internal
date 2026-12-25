@@ -24,9 +24,8 @@ use App\Http\Controllers\RaporController;
 use App\Http\Controllers\RaporTugasController;
 use App\Models\Rapor;
 
-Route::get('/', function () {
-    return redirect()->route('login');
-});
+// File ini dimuat dengan awalan /internal (lihat bootstrap/app.php).
+Route::get('/', fn () => redirect()->route('dashboard'));
 
 Route::middleware('auth')->get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
@@ -471,3 +470,40 @@ Route::prefix('admin')
 
 require __DIR__.'/auth.php';
 
+
+// ================= KONTEN WEBSITE PUBLIK (marketing) =================
+Route::middleware(['auth', 'role:superadmin,admin,marketing'])
+    ->prefix('konten-website')->name('konten.')->group(function () {
+        Route::get('/', \App\Http\Controllers\Konten\KontenIndexController::class)
+            ->name('index')->middleware('permission:konten-website,read');
+
+        Route::controller(\App\Http\Controllers\Konten\PengaturanSitusController::class)->group(function () {
+            Route::get('/pengaturan', 'edit')->name('pengaturan.edit')->middleware('permission:konten-website,read');
+            Route::put('/pengaturan', 'update')->name('pengaturan.update')->middleware('permission:konten-website,update');
+        });
+
+        Route::controller(\App\Http\Controllers\Konten\KompetisiController::class)
+            ->prefix('kompetisi')->name('kompetisi.')->group(function () {
+                Route::get('/', 'index')->name('index')->middleware('permission:konten-website,read');
+                Route::get('/tambah', 'create')->name('create')->middleware('permission:konten-website,create');
+                Route::post('/', 'store')->name('store')->middleware('permission:konten-website,create');
+                Route::get('/{kompetisi}/ubah', 'edit')->name('edit')->middleware('permission:konten-website,read');
+                Route::put('/{kompetisi}', 'update')->name('update')->middleware('permission:konten-website,update');
+                Route::delete('/{kompetisi}', 'destroy')->name('destroy')->middleware('permission:konten-website,delete');
+                Route::post('/{kompetisi}/foto', 'simpanFoto')->name('foto.store')->middleware('permission:konten-website,update');
+                Route::delete('/{kompetisi}/foto/{foto}', 'hapusFoto')->name('foto.destroy')->middleware('permission:konten-website,update');
+                Route::post('/{kompetisi}/juara', 'simpanJuara')->name('juara.store')->middleware('permission:konten-website,update');
+                Route::delete('/{kompetisi}/juara/{juara}', 'hapusJuara')->name('juara.destroy')->middleware('permission:konten-website,update');
+            });
+
+        Route::controller(\App\Http\Controllers\Konten\DaftarKontenController::class)
+            ->prefix('daftar/{jenis}')->name('daftar.')
+            ->whereIn('jenis', array_keys(\App\Support\JenisKonten::semua()))
+            ->group(function () {
+                Route::get('/', 'index')->name('index')->middleware('permission:konten-website,read');
+                Route::post('/', 'store')->name('store')->middleware('permission:konten-website,create');
+                Route::post('/urutan', 'urutan')->name('urutan')->middleware('permission:konten-website,update');
+                Route::put('/{id}', 'update')->name('update')->whereNumber('id')->middleware('permission:konten-website,update');
+                Route::delete('/{id}', 'destroy')->name('destroy')->whereNumber('id')->middleware('permission:konten-website,delete');
+            });
+    });

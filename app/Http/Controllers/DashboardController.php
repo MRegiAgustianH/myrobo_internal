@@ -36,6 +36,7 @@ class DashboardController extends Controller
             'sekretaris'          => $this->dashboardSekretaris($user, $periode),
             'instruktur'          => $this->dashboardInstruktur($user),
             'manajer_inventaris'  => $this->dashboardInventaris($user),
+            'marketing'           => view('dashboard-marketing'),
             default               => abort(403),
         };
     }

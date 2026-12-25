@@ -198,8 +198,8 @@ test('halaman Manajemen Rapor sudah ditutup: rapor hanya lewat penugasan', funct
     foreach (['/rapor/manajemen', '/rapor/create', "/rapor/{$this->rapor->id}/edit", "/rapor/{$this->rapor->id}"] as $url) {
         $this->actingAs($superadmin)->get($url)->assertNotFound();
     }
-    expect($this->actingAs($superadmin)->post('/rapor', [])->status())->toBeIn([404, 405]);
-    expect($this->actingAs($superadmin)->delete("/rapor/{$this->rapor->id}")->status())->toBeIn([404, 405]);
+    expect($this->actingAs($superadmin)->post('/internal/rapor', [])->status())->toBeIn([404, 405]);
+    expect($this->actingAs($superadmin)->delete("/internal/rapor/{$this->rapor->id}")->status())->toBeIn([404, 405]);
     expect(Rapor::find($this->rapor->id))->not->toBeNull();
 
     // cetak tetap ada

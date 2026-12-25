@@ -191,7 +191,7 @@ function openEditModal(data) {
         showConfirmButton: false,
         width: 500,
         footer: modalActions(
-            `/admin/materi/{{ $materi->id }}/kompetensi/${data.id}`,
+            `${window.INTERNAL_BASE}/admin/materi/{{ $materi->id }}/kompetensi/${data.id}`,
             'PUT'
         )
     });
@@ -252,7 +252,7 @@ function confirmDelete(id) {
         if (res.isConfirmed) {
             const form = document.createElement('form');
             form.method = 'POST';
-            form.action = `/admin/materi/{{ $materi->id }}/kompetensi/${id}`;
+            form.action = `${window.INTERNAL_BASE}/admin/materi/{{ $materi->id }}/kompetensi/${id}`;
 
             form.innerHTML = `
                 <input type="hidden" name="_token" value="{{ csrf_token() }}">

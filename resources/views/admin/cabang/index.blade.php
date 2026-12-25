@@ -124,7 +124,7 @@ function openEditModal(data) {
         html: cabangForm(data),
         showConfirmButton: false,
         width: 600,
-        footer: actionButtons(`/cabang/${data.id}`, 'POST')
+        footer: actionButtons(`${window.INTERNAL_BASE}/cabang/${data.id}`, 'POST')
     });
 }
 
@@ -172,7 +172,7 @@ function submitCabangForm(action) {
     const form = document.getElementById('cabangForm');
     const fd = new FormData(form);
     fd.append('_token', '{{ csrf_token() }}');
-    if (action.includes('/cabang/')) {
+    if (action.includes(`${window.INTERNAL_BASE}/cabang/`)) {
         fd.append('_method', 'PUT');
     }
     fetch(action, { method: 'POST', body: fd, headers: {'Accept':'application/json'} })

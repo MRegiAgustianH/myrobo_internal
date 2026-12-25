@@ -207,7 +207,7 @@ document.addEventListener('DOMContentLoaded', function () {
             didOpen: siapkanFormJadwal,
 
             preConfirm: () => {
-                return handleSubmit(`/jadwal/${id}`, 'PUT');
+                return handleSubmit(`${window.INTERNAL_BASE}/jadwal/${id}`, 'PUT');
             }
         });
     }
@@ -292,7 +292,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <div class="flex gap-2">
                         <button type="button" onclick="openEditModal(${id})"
                                 class="flex-1 sm:flex-none px-4 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-sm text-gray-700">Edit</button>
-                        <a href="/absensi/jadwal/${id}"
+                        <a href="${window.INTERNAL_BASE}/absensi/jadwal/${id}"
                            class="flex-1 sm:flex-none text-center px-4 py-2 rounded-lg bg-gray-900 hover:bg-gray-800 text-sm font-medium text-white">Lihat absensi</a>
                     </div>
                 </div>`,
@@ -337,7 +337,7 @@ document.addEventListener('DOMContentLoaded', function () {
         konfirmasi('Batalkan sesi ini?',
             'Dipakai untuk libur atau acara sekolah. Jadwal tidak dihapus; statusnya menjadi dibatalkan dan tidak dihitung untuk gaji.',
             'Ya, batalkan sesi'
-        ).then((r) => { if (r.isConfirmed) kirimForm(`/jadwal/${id}/batalkan`, 'PATCH'); });
+        ).then((r) => { if (r.isConfirmed) kirimForm(`${window.INTERNAL_BASE}/jadwal/${id}/batalkan`, 'PATCH'); });
     }
 
     function deleteJadwal(id) {
@@ -348,7 +348,7 @@ document.addEventListener('DOMContentLoaded', function () {
         konfirmasi('Hapus jadwal ini?',
             'Jadwal beserta absensi peserta dan absensi instruktur (dasar gaji) dihapus permanen dan tidak bisa dikembalikan. Untuk libur, gunakan "Batalkan sesi".',
             'Ya, hapus permanen', true
-        ).then((r) => { if (r.isConfirmed) kirimForm(`/jadwal/${id}`, 'DELETE'); });
+        ).then((r) => { if (r.isConfirmed) kirimForm(`${window.INTERNAL_BASE}/jadwal/${id}`, 'DELETE'); });
     }
 </script>
 

@@ -440,7 +440,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function submitAbsensi(id) {
         const f = document.createElement('form');
         f.method = 'POST';
-        f.action = `/absensi/${id}`;
+        f.action = `${window.INTERNAL_BASE}/absensi/${id}`;
         f.innerHTML = `<input type="hidden" name="_token" value="{{ csrf_token() }}">
             <input type="hidden" name="_method" value="PUT">
             <input type="hidden" name="status" value="${document.querySelector('input[name=sw_status]:checked')?.value || 'alfa'}">
@@ -453,7 +453,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function submitAbsensiInstruktur(id) {
         const f = document.createElement('form');
         f.method = 'POST';
-        f.action = `/absensi-instruktur/${id}`;
+        f.action = `${window.INTERNAL_BASE}/absensi-instruktur/${id}`;
         f.innerHTML = `<input type="hidden" name="_token" value="{{ csrf_token() }}">
             <input type="hidden" name="_method" value="PUT">
             <input type="hidden" name="status" value="${document.querySelector('input[name=sw_status]:checked')?.value || 'alfa'}">

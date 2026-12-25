@@ -1,0 +1,124 @@
+# DESIGN.md · Website publik MyRobo School of Robotics
+
+Arah desain untuk website publik `officialmyrobo.com`, **bukan** untuk sistem internal di `/internal`.
+Isinya disalin dari materi milik MyRobo sendiri, tanpa gaya karangan:
+- banner resmi (`docs/superpowers/specs/assets/2026-12-22-company-profile/banner-hero.png`);
+- wireframe pengguna (`mockup-1` s.d. `mockup-6`);
+- poster Instagram @myrobo_official (`referensi-instagram-1..4`);
+- logo (`public/images/applogo.png`).
+
+Semua warna diukur langsung dari file-file itu.
+
+## Identitas
+
+- **Siapa:** sekolah robotik untuk anak (ekstrakurikuler sekolah, home private, kompetisi).
+- **Untuk siapa:** orang tua (kebanyakan membuka dari HP lewat Instagram/WhatsApp) dan pihak sekolah.
+- **Kepribadian:** ceria, berani, dan "bisa dipegang". Seperti poster Instagram MyRobo: judul tebal membulat, label kuning seperti stiker, maskot robot yang ramah, dan foto anak-anak yang sedang merakit.
+- **Bukan:** gaya startup teknologi yang dingin, mode gelap neon, atau ilustrasi generik.
+
+**Design Read:** company profile dan landing page sekolah robotik anak untuk orang tua dan sekolah, dalam bahasa visual poster Instagram MyRobo. Dial **ENERGY 3 / RHYTHM 2 / MOTION 3**.
+
+## Palet (2 inti + 1 aksen, R-29)
+
+| Token | Hex | Sumber | Peran | Alasan satu baris |
+|---|---|---|---|---|
+| `malam` | `#0B2D72` | latar mockup, latar banner `#00357A` | latar dominan, teks di atas krem | Biru tua adalah warna terbesar di banner dan semua poster. |
+| `krem` | `#F6E7BC` | kartu mockup | permukaan kartu, panel, footer | Pengguna memilihnya sendiri di mockup. Hangat, kontras dengan biru. |
+| `kuning` | `#F9CA39` | judul poster IG (rata-rata 4 poster) | **aksen tunggal**: tombol WhatsApp, label stiker, angka penting | Kuning dipakai poster untuk kata yang paling penting, jadi di web ia hanya menandai aksi utama. |
+
+**Pendukung** (turunan dari palet inti, bukan warna baru):
+- `langit` `#186FB1`: biru terang dari gradasi banner, hanya di latar hero, tidak untuk teks kecil.
+- `sirkuit` `#0AC4E0`: cyan dari mockup, **hanya** untuk garis motif sirkuit. Dilarang sebagai latar teks putih (kontras 2.1).
+- Putih `#FFFFFF` dan tinta `#1E2A44` adalah netral.
+
+**Warna artwork** (bukan warna UI, hanya muncul di logo dan maskot):
+- ungu logo `#27089E`;
+- oranye mata maskot `#FB873E`;
+- abu maskot `#9EA4AA` (kepala), badan bergradasi `#9C9FA4` ke `#6C8193` (makin kebiruan ke bawah, seperti banner).
+
+**Gradasi:** hanya satu, di latar hero: `malam` ke `langit`, sama seperti banner resmi (R-01: identitas merek).
+
+## Kontras (WCAG, diukur)
+
+| Teks / latar | Rasio | Dipakai untuk |
+|---|---|---|
+| putih / malam | 12.86 | teks utama di bagian biru |
+| krem / malam | 10.46 | judul dan teks di bagian biru |
+| malam / krem | 10.46 | teks di kartu krem |
+| tinta `#1E2A44` / krem | 11.62 | paragraf panjang di kartu krem |
+| `#4A5670` / krem | 5.98 | teks sekunder di kartu krem |
+| `#C9D6EE` / malam | 8.78 | teks sekunder di bagian biru |
+| malam / kuning | 8.29 | teks tombol WhatsApp |
+| sirkuit / malam | 6.12 | label kecil cyan di biru |
+| putih / langit | 5.32 | teks di area hero yang terang |
+| putih / sirkuit | **2.10** | **dilarang** |
+
+## Tipografi
+
+- **Judul:** **Fredoka** (600-700), self-host lewat `@fontsource-variable/fredoka`. Alasan: ujung hurufnya membulat, sejalan dengan logotype "myrobo" yang membulat dan judul tebal di poster Instagram. Terasa ramah anak tanpa jadi kekanak-kanakan.
+- **Teks:** **Poppins** (400/500/600), self-host lewat `@fontsource/poppins`. Alasan: font yang dipakai pengguna di mockup. Bentuknya geometris dan mudah dibaca di HP.
+- Tanpa monospace dan tanpa label huruf besar berjarak lebar (R-06).
+- **Skala (mobile → desktop):**
+  - H1 40 → 72px;
+  - H2 30 → 48px;
+  - H3 20 → 24px;
+  - teks 16 → 18px;
+  - kecil 14px.
+
+## Motif identitas
+
+1. **Stiker:** label dan tombol utama berwarna kuning dengan garis tepi `malam` 2px dan bayangan keras tanpa blur (offset 0 4px, `malam`). Diambil dari kotak kuning bergaris di poster Instagram (mis. "Berhitung atau Berkreasi?"). Ini satu-satunya bayangan besar di halaman. Alasannya identitas, bukan elevasi (R-12).
+2. **Garis sirkuit:** garis tipis cyan dengan titik bulat di ujung, diambil dari pola sirkuit/hexagon di banner resmi.
+   - Dipakai sebagai **penghubung**: jalur antar level kursus, alur metode pembelajaran, dan pemisah bagian.
+   - Tidak dipakai sebagai latar penuh halaman (R-07: identitas banner, dipakai terbatas).
+3. **Maskot:** robot abu-abu berkepala dengan puncak kubah halus dan bagian bawah bersegi seperti dagu, panel trapesium di dahi, dua antena, mata oranye, tanpa mulut (permintaan pemilik), badan bersegi seperti banner. 3D bergaya kartun: bayangan bertingkat dan garis tepi hitam seperti logo. Tampil 3D di hero dan sebagai pemandu kecil di beberapa bagian (gambar statis).
+
+## Bentuk
+
+- **Radius:**
+  - kartu dan panel 16px;
+  - tombol dan stiker 12px;
+  - gambar 12px;
+  - tidak ada yang berbentuk pil kecuali penanda status kecil (R-11).
+- **Bayangan:** tidak ada bayangan lembut. Hanya bayangan stiker (lihat motif).
+- **Glow dan glassmorphism:** tidak dipakai.
+- **Ikon:** set kecil yang digambar khusus (SVG garis 2px, sudut membulat) untuk WhatsApp, Instagram, TikTok, YouTube, Facebook, peta, jam, dan panah navigasi galeri. Ikon fitur tidak dipakai. Kartu memakai foto kegiatan atau maskot, bukan ikon generik (R-04).
+
+## Komposisi beranda (RHYTHM 2: konsisten, dengan jeda yang disengaja)
+
+| # | Bagian | Komposisi | Alasan |
+|---|---|---|---|
+| 1 | Hero | Latar gradasi banner. Teks kiri (judul Fredoka krem, sub putih, tombol stiker kuning WhatsApp), maskot 3D kanan. Garis sirkuit hanya di sudut. Di HP maskot di atas teks dan lebih kecil. | Mengikuti banner resmi dan mockup-1. |
+| 2 | Angka | Pita krem tanpa kartu: angka besar Fredoka `malam`, label kecil, dipisah garis tipis. Hanya tampil bila diisi. | Angka adalah bukti, cukup tipografi. |
+| 3 | Kenapa Pilih Kami | Asimetris: item pertama besar dengan foto kegiatan, item lain berupa daftar bernomor di samping. | Mockup-2 memakai 4 kartu seragam, diubah atas persetujuan pengguna (R-14). |
+| 4 | Kursus | **Jalur naik**: level-level sebagai anak tangga yang naik dari kiri ke kanan, dihubungkan garis sirkuit. Memilih level membuka panel krem berisi gambar, usia, deskripsi, poin materi. | Level kursus memang berjenjang. Tab di mockup-3 dipertahankan sebagai cara memilih. |
+| 5 | Belajar Apa Saja | Deretan gambar besar dengan judul di bawah, posisi naik-turun bergantian (desktop). Di HP digeser horizontal. | Variasi dari bagian 3. Isinya visual. |
+| 6 | Metode Pembelajaran | Alur berurutan yang digambar garis sirkuit dan menyala saat discroll. Jumlah langkah mengikuti isi panel (tidak dipaksa 3). | Metode adalah proses berurutan (R-05). |
+| 7 | Prestasi | Pita `malam`: satu kompetisi utama dengan foto sampul besar, daftar juara dengan label stiker kuning. Kompetisi lain berupa kartu kecil. Tautan ke `/kompetisi`. | Gaya poster "Selamat & Sukses" di Instagram. |
+| 8 | Sekolah mitra | Pita putih, logo berjalan pelan (berhenti saat disorot atau `prefers-reduced-motion`). Tidak tepat di bawah hero. | Bukti nyata kerja sama sekolah. |
+| 9 | Lokasi | Dua kolom: peta (Leaflet/OSM) dan daftar lokasi. | Orang tua mencari lokasi terdekat. |
+| 10 | Testimoni | Satu atau dua kutipan besar, tanpa avatar karangan. Hanya bila ada. | R-18. |
+| 11 | Coba Kelas Gratis | Pita krem, judul besar `malam`, tombol stiker kuning. | Mockup-5. |
+| 12 | FAQ | Akordeon krem di atas `malam` (`<details>`). Hanya bila ada. | Mockup-5. |
+| 13 | Footer | Panel krem membulat: logo, media sosial yang terisi, lokasi, kontak. Bukan 4 kolom template. | Mockup-6. |
+
+**Halaman detail** (`/kursus`, `/kompetisi`, `/kompetisi/{slug}`, `/program-sekolah`, `/tentang-kami`) memakai komponen yang sama:
+- kepala halaman pendek berlatar `malam` dengan garis sirkuit;
+- isi di atas putih/krem.
+
+## Gerak (MOTION 3, dengan batas)
+
+| Gerak | Tujuan | Di HP / reduced-motion |
+|---|---|---|
+| Maskot 3D mengikuti kursor, antena bergoyang | Sambutan, titik fokus tunggal hero | Gambar statis. Reduced-motion: tanpa animasi. |
+| Maskot berputar dan mengecil saat hero discroll | Transisi ke isi | Tidak ada |
+| Angka berhitung naik sekali | Menarik perhatian ke bukti | Langsung angka akhir bila reduced-motion |
+| Jalur kursus dan alur metode "tergambar" saat discroll (dipin di desktop) | Menunjukkan urutan | Tergambar penuh tanpa pin |
+| Logo mitra berjalan | Menunjukkan jumlah mitra tanpa memakan tempat | Diam, bisa digeser |
+
+- Tidak ada fade-up massal di setiap elemen, dan tidak ada animasi loop tanpa pemicu selain antena maskot yang halus (R-19).
+- Hover: tombol stiker turun 2px (bayangan mengecil), seperti ditekan.
+
+## Tema
+
+Hanya tema terang dengan bagian-bagian biru tua. Website mengikuti identitas poster MyRobo (biru tua + krem), jadi tidak ada tombol mode gelap (R-21: alasan merek).

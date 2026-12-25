@@ -354,7 +354,7 @@ function openCreateModal(){ showModal(createModal); }
 function closeCreateModal(){ hideModal(createModal); }
 
 function openEditModal(el){
-    editForm.action = "{{ url('keuangan') }}/" + el.dataset.id;
+    editForm.action = "{{ url('internal/keuangan') }}/" + el.dataset.id;
     editTipe.value      = el.dataset.tipe;
     editCabangId.value = el.dataset.cabang_id || '';
     editTanggal.value   = el.dataset.tanggal;
@@ -366,7 +366,7 @@ function openEditModal(el){
 function closeEditModal(){ hideModal(editModal); }
 
 function openDeleteModal(id){
-    deleteForm.action = "{{ url('keuangan') }}/" + id;
+    deleteForm.action = "{{ url('internal/keuangan') }}/" + id;
     showModal(deleteModal);
 }
 function closeDeleteModal(){ hideModal(deleteModal); }

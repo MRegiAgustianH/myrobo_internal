@@ -1,0 +1,150 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Situs;
+
+/**
+ * Definisi daftar konten website yang dikelola dengan satu halaman tabel + form yang sama.
+ * Kompetisi (punya galeri & juara) dan Pengaturan punya halaman sendiri.
+ *
+ * Tipe kolom:
+ *  - dwibahasa / dwibahasa_panjang : dua isian <kolom>_id (wajib bila 'wajib') dan <kolom>_en (opsional)
+ *  - teks / teks_panjang / url / desimal : satu isian
+ *  - gambar : unggahan, diperkecil otomatis
+ */
+class JenisKonten
+{
+    public static function semua(): array
+    {
+        return [
+            'angka' => [
+                'model' => Situs\Angka::class, 'judul' => 'Angka', 'satuan' => 'angka',
+                'bantuan' => 'Isi hanya dengan data asli (mis. jumlah siswa dari data internal). Bagian ini tidak tampil bila kosong.',
+                'kolom' => [
+                    'label'   => ['tipe' => 'dwibahasa', 'label' => 'Label', 'wajib' => true, 'contoh' => 'Siswa aktif'],
+                    'nilai'   => ['tipe' => 'teks', 'label' => 'Nilai', 'wajib' => true, 'maks' => 20, 'contoh' => '350'],
+                    'akhiran' => ['tipe' => 'teks', 'label' => 'Akhiran', 'maks' => 10, 'contoh' => '+'],
+                ],
+            ],
+            'keunggulan' => [
+                'model' => Situs\Keunggulan::class, 'judul' => 'Kenapa Pilih Kami', 'satuan' => 'keunggulan',
+                'kolom' => [
+                    'judul'     => ['tipe' => 'dwibahasa', 'label' => 'Judul', 'wajib' => true],
+                    'deskripsi' => ['tipe' => 'dwibahasa_panjang', 'label' => 'Deskripsi'],
+                    'gambar'    => ['tipe' => 'gambar', 'label' => 'Foto kegiatan'],
+                ],
+            ],
+            'kursus' => [
+                'model' => Situs\Kursus::class, 'judul' => 'Kursus', 'satuan' => 'kursus',
+                'kolom' => [
+                    'nama'      => ['tipe' => 'dwibahasa', 'label' => 'Nama level', 'wajib' => true, 'contoh' => 'Basic Novice'],
+                    'usia'      => ['tipe' => 'teks', 'label' => 'Usia', 'maks' => 40, 'contoh' => '5-7 tahun'],
+                    'deskripsi' => ['tipe' => 'dwibahasa_panjang', 'label' => 'Deskripsi', 'wajib' => true],
+                    'poin'      => ['tipe' => 'dwibahasa_panjang', 'label' => 'Poin materi', 'bantuan' => 'Satu poin per baris.'],
+                    'gambar'    => ['tipe' => 'gambar', 'label' => 'Gambar'],
+                ],
+            ],
+            'belajar' => [
+                'model' => Situs\Materi::class, 'filter' => ['jenis' => 'belajar'], 'judul' => 'Belajar Apa Saja', 'satuan' => 'materi',
+                'kolom' => [
+                    'judul'     => ['tipe' => 'dwibahasa', 'label' => 'Judul', 'wajib' => true],
+                    'deskripsi' => ['tipe' => 'dwibahasa_panjang', 'label' => 'Deskripsi'],
+                    'gambar'    => ['tipe' => 'gambar', 'label' => 'Gambar'],
+                ],
+            ],
+            'metode' => [
+                'model' => Situs\Materi::class, 'filter' => ['jenis' => 'metode'], 'judul' => 'Metode Pembelajaran', 'satuan' => 'metode',
+                'bantuan' => 'Urutan di sini adalah urutan langkah yang tampil di website.',
+                'kolom' => [
+                    'judul'     => ['tipe' => 'dwibahasa', 'label' => 'Judul langkah', 'wajib' => true],
+                    'deskripsi' => ['tipe' => 'dwibahasa_panjang', 'label' => 'Deskripsi'],
+                    'gambar'    => ['tipe' => 'gambar', 'label' => 'Gambar'],
+                ],
+            ],
+            'mitra' => [
+                'model' => Situs\Mitra::class, 'judul' => 'Sekolah Mitra', 'satuan' => 'sekolah mitra',
+                'kolom' => [
+                    'nama'    => ['tipe' => 'teks', 'label' => 'Nama sekolah', 'wajib' => true],
+                    'logo'    => ['tipe' => 'gambar', 'label' => 'Logo', 'lebar' => 800],
+                    'kota'    => ['tipe' => 'teks', 'label' => 'Kota', 'maks' => 80],
+                    'program' => ['tipe' => 'dwibahasa', 'label' => 'Program', 'contoh' => 'Ekstrakurikuler robotik'],
+                ],
+            ],
+            'lokasi' => [
+                'model' => Situs\Lokasi::class, 'judul' => 'Lokasi', 'satuan' => 'lokasi',
+                'bantuan' => 'Koordinat bisa disalin dari Google Maps (klik kanan pada titik lokasi). Lokasi tanpa koordinat tetap tampil di daftar, tanpa titik di peta.',
+                'kolom' => [
+                    'nama'     => ['tipe' => 'teks', 'label' => 'Nama lokasi', 'wajib' => true],
+                    'alamat'   => ['tipe' => 'teks_panjang', 'label' => 'Alamat', 'maks' => 500],
+                    'kota'     => ['tipe' => 'teks', 'label' => 'Kota', 'maks' => 80],
+                    'lat'      => ['tipe' => 'desimal', 'label' => 'Latitude', 'min' => -90, 'max' => 90, 'contoh' => '-6.8168'],
+                    'lng'      => ['tipe' => 'desimal', 'label' => 'Longitude', 'min' => -180, 'max' => 180, 'contoh' => '107.1425'],
+                    'maps_url' => ['tipe' => 'url', 'label' => 'Link Google Maps'],
+                    'jam_buka' => ['tipe' => 'dwibahasa', 'label' => 'Jam buka', 'contoh' => 'Senin-Sabtu 09.00-17.00'],
+                ],
+            ],
+            'testimoni' => [
+                'model' => Situs\Testimoni::class, 'judul' => 'Testimoni', 'satuan' => 'testimoni',
+                'bantuan' => 'Hanya testimoni asli dari orang tua atau sekolah, dengan izin mereka.',
+                'kolom' => [
+                    'nama'  => ['tipe' => 'teks', 'label' => 'Nama', 'wajib' => true],
+                    'peran' => ['tipe' => 'dwibahasa', 'label' => 'Peran', 'contoh' => 'Orang tua siswa Novice'],
+                    'isi'   => ['tipe' => 'dwibahasa_panjang', 'label' => 'Isi testimoni', 'wajib' => true],
+                    'foto'  => ['tipe' => 'gambar', 'label' => 'Foto', 'lebar' => 600],
+                ],
+            ],
+            'faq' => [
+                'model' => Situs\Faq::class, 'judul' => 'FAQ', 'satuan' => 'pertanyaan',
+                'bantuan' => 'Tulis pertanyaan yang benar-benar sering ditanyakan orang tua atau sekolah.',
+                'kolom' => [
+                    'pertanyaan' => ['tipe' => 'dwibahasa', 'label' => 'Pertanyaan', 'wajib' => true],
+                    'jawaban'    => ['tipe' => 'dwibahasa_panjang', 'label' => 'Jawaban', 'wajib' => true],
+                ],
+            ],
+        ];
+    }
+
+    public static function ambil(string $jenis): array
+    {
+        return self::semua()[$jenis] ?? abort(404);
+    }
+
+    /** Aturan validasi Laravel untuk satu jenis. */
+    public static function aturan(array $def): array
+    {
+        $aturan = ['tampil' => ['nullable', 'boolean']];
+
+        foreach ($def['kolom'] as $nama => $k) {
+            $wajib = ($k['wajib'] ?? false) ? 'required' : 'nullable';
+            $maks = $k['maks'] ?? (str_ends_with($k['tipe'], 'panjang') ? 5000 : 255);
+
+            match ($k['tipe']) {
+                'dwibahasa', 'dwibahasa_panjang' => $aturan += [
+                    "{$nama}_id" => [$wajib, 'string', "max:$maks"],
+                    "{$nama}_en" => ['nullable', 'string', "max:$maks"],
+                ],
+                'gambar'  => $aturan[$nama] = ['nullable', ...GambarKonten::aturan()],
+                'url'     => $aturan[$nama] = [$wajib, 'url', 'max:500'],
+                'desimal' => $aturan[$nama] = [$wajib, 'numeric', 'between:' . $k['min'] . ',' . $k['max']],
+                default   => $aturan[$nama] = [$wajib, 'string', "max:$maks"],
+            };
+        }
+
+        return $aturan;
+    }
+
+    /** Nama kolom gambar pada satu jenis. */
+    public static function kolomGambar(array $def): array
+    {
+        return array_keys(array_filter($def['kolom'], fn ($k) => $k['tipe'] === 'gambar'));
+    }
+
+    /** Kolom pertama yang dipakai sebagai judul baris di tabel. */
+    public static function kolomJudul(array $def): string
+    {
+        $nama = array_key_first($def['kolom']);
+
+        return str_starts_with($def['kolom'][$nama]['tipe'], 'dwibahasa') ? "{$nama}_id" : $nama;
+    }
+}

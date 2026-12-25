@@ -40,6 +40,7 @@ class Permission extends Model
             'tarif-gaji'    => 'Tarif Gaji',
             'aset'          => 'Data Aset',
             'template-rapor' => 'Template Rapor',
+            'konten-website' => 'Konten Website',
         ];
     }
 
@@ -53,6 +54,7 @@ class Permission extends Model
             'admin_sekolah' => 'Admin Sekolah',
             'instruktur'    => 'Instruktur',
             'manajer_inventaris' => 'Manajer Inventaris',
+            'marketing'     => 'Marketing',
         ];
     }
 
@@ -62,6 +64,18 @@ class Permission extends Model
      */
     public static function bawaan(string $role, string $module): array
     {
+        // Konten website publik berlaku untuk seluruh MyRobo: hanya superadmin dan marketing.
+        // Role lain bisa dibuka superadmin lewat menu Hak Akses.
+        if ($module === 'konten-website') {
+            return in_array($role, ['superadmin', 'marketing'], true)
+                ? [true, true, true, true] : [false, false, false, false];
+        }
+
+        // Marketing tidak melihat data internal apa pun
+        if ($role === 'marketing') {
+            return [false, false, false, false];
+        }
+
         // Data aset hanya untuk pengelola inventaris dan admin
         if ($module === 'aset' && ! in_array($role, ['superadmin', 'admin_cabang', 'manajer_inventaris'], true)) {
             return [false, false, false, false];

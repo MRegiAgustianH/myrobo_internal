@@ -381,6 +381,31 @@
 
     @endif
 
+    {{-- ================= MARKETING (konten website publik) ================= --}}
+    @if(in_array(Auth::user()->role, ['superadmin', 'admin', 'marketing']))
+
+    <div>
+        <p class="text-[11px] uppercase tracking-wider text-gray-700 mb-2 px-3">
+            Website
+        </p>
+
+        @if(Auth::user()->role === 'marketing')
+        <a href="{{ route('dashboard') }}"
+           class="{{ $menuClass }} {{ request()->routeIs('dashboard') ? $active : $hover }}">
+            <i data-feather="home" class="w-4 h-4"></i>
+            Dashboard
+        </a>
+        @endif
+
+        <a href="{{ route('konten.index') }}" data-module="konten-website"
+           class="{{ $menuClass }} mt-1 {{ request()->routeIs('konten.*') ? $active : $hover }}">
+            <i data-feather="globe" class="w-4 h-4"></i>
+            Konten Website
+        </a>
+    </div>
+
+    @endif
+
     </nav>
 
     {{-- PROFILE --}}

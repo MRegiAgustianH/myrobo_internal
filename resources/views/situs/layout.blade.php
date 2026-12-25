@@ -1,0 +1,60 @@
+@php
+    use App\Models\Situs\Pengaturan;
+    use App\Support\KontenSitus;
+    $bahasa = app()->getLocale();
+    $waUrl = KontenSitus::waUrl();
+    $judulHalaman = trim($__env->yieldContent('judul'));
+    $judulSitus = Pengaturan::teks('seo_judul', $bahasa, __('situs.seo.judul'));
+    $judulLengkap = $judulHalaman ? $judulHalaman . ' · MyRobo' : $judulSitus;
+    $deskripsi = trim($__env->yieldContent('deskripsi')) ?: Pengaturan::teks('seo_deskripsi', $bahasa, __('situs.seo.deskripsi'));
+    $ogGambar = Pengaturan::ambil('og_gambar') ? asset('storage/' . Pengaturan::ambil('og_gambar')) : asset('images/situs/og-default.jpg');
+@endphp
+<!DOCTYPE html>
+<html lang="{{ $bahasa }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $judulLengkap }}</title>
+    <meta name="description" content="{{ $deskripsi }}">
+    <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="alternate" hreflang="id" href="{{ situs_alternatif('id') }}">
+    <link rel="alternate" hreflang="en" href="{{ situs_alternatif('en') }}">
+    <link rel="alternate" hreflang="x-default" href="{{ situs_alternatif('id') }}">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="MyRobo School of Robotics">
+    <meta property="og:title" content="{{ $judulLengkap }}">
+    <meta property="og:description" content="{{ $deskripsi }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ $ogGambar }}">
+    <meta property="og:locale" content="{{ $bahasa === 'en' ? 'en_US' : 'id_ID' }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#0B2D72">
+
+    <link rel="icon" href="{{ asset('images/tablogo.png') }}" type="image/png">
+    @vite(['resources/css/site.css', 'resources/js/site/main.jsx'])
+    @stack('kepala')
+</head>
+<body class="min-h-screen flex flex-col">
+    <a href="#isi" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-kuning focus:text-malam focus:px-4 focus:py-2 focus:rounded-tombol focus:border-2 focus:border-malam">
+        {{ __('situs.menu.lewati') }}
+    </a>
+
+    @include('situs.partials.navbar', ['waUrl' => $waUrl])
+
+    <main id="isi" class="flex-1">
+        @yield('isi')
+    </main>
+
+    @include('situs.partials.footer', ['waUrl' => $waUrl])
+
+    @if($waUrl)
+    {{-- tombol WhatsApp melayang khusus HP; ruang di bawah footer disisakan lewat pb-24 --}}
+    <a href="{{ $waUrl }}" target="_blank" rel="noopener" aria-label="{{ __('situs.cta.wa_aria') }}"
+       class="md:hidden fixed bottom-4 right-4 z-40 tombol-stiker !min-h-[56px] !px-4">
+        @include('situs.partials.ikon', ['nama' => 'whatsapp', 'kelas' => 'w-6 h-6'])
+        <span>{{ __('situs.cta.gratis') }}</span>
+    </a>
+    @endif
+</body>
+</html>
