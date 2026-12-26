@@ -1,12 +1,9 @@
-// Kanvas three.js untuk maskot: kursor diikuti, hero digulir membuat maskot berputar dan mengecil.
+// Kanvas three.js untuk maskot: mengikuti kursor. Masuknya ke layar diatur koreografi.js.
 // Render berhenti (frameloop "demand") saat hero tidak terlihat atau tidak ada interaksi selama 4 detik.
 import { useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Maskot from './Maskot.jsx';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const DIAM_MS = 4000;
 
@@ -36,13 +33,6 @@ export default function Panggung({ gerak, onGagal, label }) {
             bangun();
         };
 
-        const pemicu = ScrollTrigger.create({
-            trigger: wadah.current.closest('section') ?? wadah.current,
-            start: 'top top',
-            end: 'bottom top',
-            onUpdate: (st) => { gulir.current = st.progress; bangun(); },
-        });
-
         const pengamat = new IntersectionObserver(([e]) => {
             terlihat.current = e.isIntersecting;
             if (e.isIntersecting) bangun(); else setAktif(false);
@@ -53,7 +43,6 @@ export default function Panggung({ gerak, onGagal, label }) {
         bangun();
         return () => {
             window.removeEventListener('pointermove', gerakKursor);
-            pemicu.kill();
             pengamat.disconnect();
             clearTimeout(pewaktu.current);
         };

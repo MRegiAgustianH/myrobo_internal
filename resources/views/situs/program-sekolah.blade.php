@@ -7,10 +7,10 @@
 @include('situs.partials.kepala-halaman', ['judul' => __('situs.halaman.program_judul'), 'sub' => __('situs.halaman.program_sub')])
 
 @if($waUrl)
-<div class="wadah pt-10">
-    <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="tombol-stiker">
-        @include('situs.partials.ikon', ['nama' => 'whatsapp']) {{ __('situs.halaman.program_cta') }}
-    </a>
+<div class="bg-kertas">
+    <div class="wadah pt-4 pb-2">
+        @include('situs.partials.tombol', ['url' => $waUrl, 'teks' => __('situs.halaman.program_cta')])
+    </div>
 </div>
 @endif
 
@@ -19,16 +19,17 @@
 @endif
 
 @if($mitra->isNotEmpty())
-<section aria-labelledby="judul-daftar-mitra" class="bg-white">
-    <div class="wadah py-16 md:py-24">
-        <h2 id="judul-daftar-mitra" class="text-malam font-bold text-3xl md:text-5xl">{{ __('situs.bagian.mitra') }}</h2>
-        <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+<section aria-labelledby="judul-daftar-mitra" class="bagian bg-white di-putih">
+    @include('situs.partials.ombak', ['warna' => '#fff'])
+    <div class="wadah">
+        @include('situs.partials.kepala-bagian', ['id' => 'judul-daftar-mitra', 'judul' => __('situs.bagian.mitra'), 'nomor' => null, 'sub' => null, 'tautan' => null])
+        <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             @foreach($mitra as $s)
-            <li class="flex items-center gap-4 rounded-kartu border-2 border-malam/10 p-4">
+            <li class="kartu flex items-center gap-4 p-5 min-h-[112px]">
                 @if($s->logo)<img src="{{ Storage::url($s->logo) }}" alt="" class="w-16 h-16 object-contain shrink-0" loading="lazy">@endif
-                <div>
-                    <p class="font-semibold text-malam">{{ $s->nama }}</p>
-                    <p class="text-sm text-redup">{{ collect([$s->teks('program'), $s->kota])->filter()->implode(' · ') }}</p>
+                <div class="min-w-0">
+                    <p class="font-extrabold tracking-tight text-lg text-malam break-words">{{ $s->nama }}</p>
+                    <p class="text-redup">{{ collect([$s->teks('program'), $s->kota])->filter()->implode(' · ') }}</p>
                 </div>
             </li>
             @endforeach

@@ -52,6 +52,6 @@ export function pasangKerangka() {
     document.addEventListener('load', selesai, true);
     document.addEventListener('error', selesai, true);
     document.querySelectorAll('main img').forEach((img) => {
-        if (!img.complete && !img.closest('[data-pulau="hero"]') && !img.src.endsWith('maskot.webp')) img.classList.add('gambar-memuat');
+        if (!img.complete && !img.closest('[data-hero]') && !img.src.endsWith('maskot.webp')) img.classList.add('gambar-memuat');
     });
 }

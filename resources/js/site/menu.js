@@ -17,3 +17,33 @@ if (tombol && panel) {
     });
     panel.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => atur(false)));
 }
+
+// Navbar menyingkir saat digulir turun dan kembali saat digulir naik.
+const navbar = document.querySelector('.navbar-mengambang');
+if (navbar) {
+    let terakhir = window.scrollY;
+    let menunggu = false;
+    window.addEventListener('scroll', () => {
+        if (menunggu) return;
+        menunggu = true;
+        requestAnimationFrame(() => {
+            menunggu = false;
+            const y = window.scrollY;
+            if (Math.abs(y - terakhir) < 4) return;
+            navbar.classList.toggle('tersembunyi', y > terakhir && y > 120 && tombol?.getAttribute('aria-expanded') !== 'true');
+            terakhir = y;
+        });
+    }, { passive: true });
+}
+
+// Latar krem meluncur ke menu yang disorot, lalu kembali hilang.
+const menu = document.querySelector('[data-menu-utama]');
+const peluncur = menu?.querySelector('[data-peluncur]');
+if (peluncur && window.matchMedia('(hover: hover)').matches) {
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('pointerenter', () => {
+        peluncur.style.transform = `translateX(${a.parentElement.offsetLeft}px)`;
+        peluncur.style.width = `${a.offsetWidth}px`;
+        peluncur.style.opacity = '1';
+    }));
+    menu.addEventListener('pointerleave', () => { peluncur.style.opacity = '0'; });
+}

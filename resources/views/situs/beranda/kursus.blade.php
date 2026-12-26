@@ -1,36 +1,38 @@
-@php
-    $dataKursus = $kursus->map(fn ($k) => [
-        'slug' => $k->slug, 'nama' => $k->teks('nama'), 'usia' => $k->usia, 'deskripsi' => $k->teks('deskripsi'),
-        'poin' => $k->daftarPoin(), 'gambar' => $k->gambar ? Storage::url($k->gambar) : null,
-        'url' => situs_route('situs.kursus') . '#' . $k->slug,
-    ])->values();
-    $propsKursus = ['kursus' => $dataKursus, 'label' => ['pilih' => __('situs.bagian.pilih_level'), 'usia' => __('situs.bagian.usia'), 'materi' => __('situs.bagian.materi'), 'semua' => __('situs.bagian.kursus_semua')]];
-@endphp
-<section id="kursus" class="bg-malam text-white overflow-hidden" aria-labelledby="judul-kursus">
-    <div class="wadah py-16 md:py-24">
-        <div class="flex flex-wrap items-end justify-between gap-4">
-            <div>
-                <h2 id="judul-kursus" class="text-krem font-bold text-3xl md:text-5xl">{{ __('situs.bagian.kursus') }}</h2>
-                <p class="mt-3 text-kabut text-lg">{{ __('situs.bagian.kursus_sub') }}</p>
-            </div>
-            <a href="{{ situs_route('situs.kursus') }}" class="tombol-garis border-krem text-krem hover:bg-krem hover:text-malam">{{ __('situs.bagian.kursus_semua') }}</a>
+<section id="kursus" class="rak gelap" data-rak aria-labelledby="judul-kursus">
+    <div class="rak__panggung">
+        <div class="wadah">
+            @include('situs.partials.kepala-bagian', ['id' => 'judul-kursus', 'judul' => __('situs.bagian.kursus'), 'topik' => __('situs.bagian.topik.kursus'), 'nomor' => $nomorBab['kursus'] ?? null, 'sub' => null, 'tautan' => [situs_route('situs.kursus'), __('situs.bagian.kursus_semua')]])
         </div>
-
-        {{-- Jalur naik: level berjenjang seperti anak tangga, dihubungkan garis sirkuit (DESIGN.md bagian 4).
-             Tanpa JavaScript setiap level adalah tautan ke halaman kursus. --}}
-        <div data-pulau="kursus" data-props='@json($propsKursus)'>
-            <ol class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-{{ min($kursus->count(), 4) }} lg:items-end">
+        {{-- HP dan tanpa gerak: digeser dengan jari. Desktop: bergeser mengikuti gulir --}}
+        <div class="rak__jendela" data-rak-jendela>
+            <ol class="rak__jalur" data-rak-jalur>
                 @foreach($kursus as $k)
-                <li class="lg:[margin-bottom:calc(var(--naik)*2.5rem)]" style="--naik: {{ $loop->index }}">
-                    <a href="{{ situs_route('situs.kursus') }}#{{ $k->slug }}" class="block rounded-kartu bg-krem text-malam p-5 border-2 border-krem hover:border-kuning">
-                        <span class="label-stiker">{{ __('situs.bagian.langkah') }} {{ $loop->iteration }}</span>
-                        <span class="block mt-3 font-judul font-semibold text-2xl">{{ $k->teks('nama') }}</span>
-                        @if($k->usia)<span class="block mt-1 text-redup">{{ __('situs.bagian.usia') }}: {{ $k->usia }}</span>@endif
-                    </a>
+                <li class="kupon terang {{ $loop->even ? 'kupon--krem' : '' }}">
+                    <div class="kupon__foto">
+                        @if($k->gambar)<img src="{{ Storage::url($k->gambar) }}" alt="" loading="lazy">
+                        @else @include('situs.partials.ganti-foto', ['i' => $loop->index]) @endif
+                        @if($k->usia)<span class="kupon__usia">{{ __('situs.bagian.usia') }} {{ $k->usia }}</span>@endif
+                    </div>
+                    <div class="kupon__robek" aria-hidden="true"></div>
+                    <div class="kupon__isi">
+                        <h3>{{ $k->teks('nama') }}</h3>
+                        @if($k->teks('deskripsi'))<p class="line-clamp-3 text-redup">{{ $k->teks('deskripsi') }}</p>@endif
+                        @if($k->daftarPoin())
+                        <ul>@foreach(array_slice($k->daftarPoin(), 0, 3) as $poin)<li><span class="line-clamp-2">{{ $poin }}</span></li>@endforeach</ul>
+                        @endif
+                        <a href="{{ situs_route('situs.kursus') }}#{{ $k->slug }}" class="tautan mt-auto" aria-label="{{ __('situs.bagian.detail') }}: {{ $k->teks('nama') }}">{{ __('situs.bagian.detail') }}</a>
+                    </div>
                 </li>
                 @endforeach
+                @if($waUrl)
+                <li class="kupon kupon--ajakan">
+                    <h3>{{ str_replace('*', '', __('situs.cta.judul')) }}</h3>
+                    <img src="{{ asset('images/situs/maskot.webp') }}" alt="" width="440" height="533" loading="lazy">
+                    @include('situs.partials.tombol', ['url' => $waUrl, 'teks' => __('situs.cta.gratis')])
+                </li>
+                @endif
             </ol>
-            <div class="garis-sirkuit mt-6 hidden lg:block" aria-hidden="true"></div>
         </div>
+        <div class="wadah"><div class="rak__maju" aria-hidden="true"><b data-rak-kini>01</b><span><i data-rak-garis></i></span><b>{{ str_pad($kursus->count(), 2, '0', STR_PAD_LEFT) }}</b></div></div>
     </div>
 </section>

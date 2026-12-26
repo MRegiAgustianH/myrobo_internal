@@ -248,3 +248,26 @@ test('bagian angka sudah dihapus dari beranda dan panel', function () {
     $this->get('/')->assertOk()->assertDontSee('id="angka"', false)->assertDontSee('Siswa aktif');
     expect(\App\Support\JenisKonten::semua())->not->toHaveKey('angka');
 });
+
+test('nomor bab beranda berurutan walau ada bagian yang kosong', function () {
+    Kursus::create(['nama_id' => 'Basic Novice', 'tampil' => true]);
+    \App\Models\Situs\Materi::create(['jenis' => 'belajar', 'judul_id' => 'Mekanika', 'tampil' => true]);
+    preg_match_all('/class="kepala__no">(\d+)</', $this->get('/')->getContent(), $m);
+    expect($m[1])->toBe(['01', '02']);
+});
+
+test('semua isi beranda datang dari server tanpa menunggu JavaScript', function () {
+    foreach (['Satu', 'Dua', 'Tiga'] as $n) {
+        \App\Models\Situs\Keunggulan::create(['judul_id' => "Keunggulan $n", 'tampil' => true]);
+        Kursus::create(['nama_id' => "Level $n", 'poin_id' => "Materi $n", 'tampil' => true]);
+    }
+    $r = $this->get('/');
+    foreach (['Satu', 'Dua', 'Tiga'] as $n) {
+        $r->assertSee("Keunggulan $n")->assertSee("Level $n")->assertSee("Materi $n");
+    }
+});
+
+test('tanda kata miring di judul diubah menjadi em dan isinya tetap di-escape', function () {
+    $html = view('situs.partials.kepala-bagian', ['id' => 'x', 'judul' => 'Kenapa *pilih* <b>'])->render();
+    expect($html)->toContain('Kenapa <em>pilih</em> &lt;b&gt;');
+});

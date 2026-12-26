@@ -4,27 +4,24 @@
     $waEvent = fn ($e) => \App\Support\KontenSitus::waUrl(null, __('situs.event.pesan', ['nama' => $e->teks('nama')]));
     $waUtama = $waEvent($utama);
 @endphp
-<section id="event" class="bg-krem" aria-labelledby="judul-event">
-    <div class="wadah py-14 md:py-20">
-        <h2 id="judul-event" class="text-malam font-bold text-3xl md:text-5xl">{{ __('situs.event.judul') }}</h2>
+<section id="event" class="bagian bg-krem" aria-labelledby="judul-event">
+    <div class="wadah">
+        @include('situs.partials.kepala-bagian', ['id' => 'judul-event', 'judul' => __('situs.event.judul'), 'nomor' => null, 'sub' => null, 'tautan' => null])
 
-        <article class="mt-8 md:mt-10 {{ $utama->poster ? 'grid gap-8 lg:gap-14 lg:grid-cols-[minmax(0,28rem)_1fr] items-center' : '' }}">
+        <article class="kartu p-4 sm:p-6 lg:p-8 [--bayang:theme(colors.langit)] {{ $utama->poster ? 'grid gap-8 lg:gap-14 lg:grid-cols-[minmax(0,28rem)_1fr] items-center' : '' }}">
             @if($utama->poster)
             <img src="{{ Storage::url($utama->poster) }}" alt="Poster {{ $utama->teks('nama') }}"
-                 class="w-full max-w-md h-auto rounded-tombol rasio-saat-memuat" loading="lazy">
+                 class="w-full max-w-md h-auto rounded-tombol border-2 border-malam rasio-saat-memuat" loading="lazy">
             @endif
             <div class="min-w-0">
-                <h3 class="text-malam font-semibold text-2xl md:text-4xl text-balance break-words">{{ $utama->teks('nama') }}</h3>
+                <h3 class="text-malam font-extrabold tracking-[-0.03em] leading-[1.08] text-3xl md:text-5xl text-balance break-words">{{ $utama->teks('nama') }}</h3>
                 <p class="mt-3 text-lg font-semibold text-malam">{{ $utama->tanggalTeks() }}</p>
                 @if($utama->lokasi)<p class="mt-1 text-lg text-redup break-words">{{ $utama->lokasi }}</p>@endif
                 @if($utama->teks('deskripsi'))
                 <p class="mt-5 text-lg max-w-2xl whitespace-pre-line break-words">{{ $utama->teks('deskripsi') }}</p>
                 @endif
                 @if($waUtama)
-                <a href="{{ $waUtama }}" target="_blank" rel="noopener" class="tombol-stiker text-lg mt-7">
-                    @include('situs.partials.ikon', ['nama' => 'whatsapp', 'kelas' => 'w-6 h-6'])
-                    {{ __('situs.event.daftar') }}
-                </a>
+                @include('situs.partials.tombol', ['url' => $waUtama, 'teks' => __('situs.event.daftar'), 'kelas' => 'mt-7'])
                 @endif
             </div>
         </article>

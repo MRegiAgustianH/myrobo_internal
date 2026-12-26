@@ -29,9 +29,12 @@
     <meta property="og:image" content="{{ $ogGambar }}">
     <meta property="og:locale" content="{{ $bahasa === 'en' ? 'en_US' : 'id_ID' }}">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="theme-color" content="#0B2D72">
+    <meta name="theme-color" content="#FBF6E8">
 
     <link rel="icon" href="{{ asset('images/tablogo.png') }}" type="image/png">
+    {{-- .motion menyiapkan keadaan awal gerak sebelum halaman digambar; dicabut bila skripnya tidak datang (koreografi.js) --}}
+    <script>(d=>{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion');window.batalGerak=setTimeout(()=>d.classList.remove('motion'),4000)}})(document.documentElement)</script>
+    @viteReactRefresh
     @vite(['resources/css/site.css', 'resources/js/site/main.jsx'])
     @stack('kepala')
 </head>
@@ -51,9 +54,9 @@
     @if($waUrl)
     {{-- tombol WhatsApp melayang khusus HP; disembunyikan di ujung footer (tombol-wa.js) --}}
     <a data-wa-melayang href="{{ $waUrl }}" target="_blank" rel="noopener" aria-label="{{ __('situs.cta.wa_aria') }}"
-       class="md:hidden fixed bottom-4 right-4 z-40 tombol-stiker !min-h-[56px] !px-4">
-        @include('situs.partials.ikon', ['nama' => 'whatsapp', 'kelas' => 'w-6 h-6'])
+       class="md:hidden fixed bottom-4 right-4 z-40 tombol">
         <span>{{ __('situs.cta.gratis') }}</span>
+        <span class="tombol__ikon">@include('situs.partials.ikon', ['nama' => 'whatsapp'])</span>
     </a>
     @endif
 

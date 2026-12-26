@@ -55,19 +55,17 @@ Semua warna diukur langsung dari file-file itu.
 
 ## Tipografi
 
-- **Judul:** **Fredoka** (600-700), self-host lewat `@fontsource-variable/fredoka`. Alasan: ujung hurufnya membulat, sejalan dengan logotype "myrobo" yang membulat dan judul tebal di poster Instagram. Terasa ramah anak tanpa jadi kekanak-kanakan.
-- **Teks:** **Poppins** (400/500/600), self-host lewat `@fontsource/poppins`. Alasan: font yang dipakai pengguna di mockup. Bentuknya geometris dan mudah dibaca di HP.
-- Tanpa monospace dan tanpa label huruf besar berjarak lebar (R-06).
-- **Skala (mobile → desktop):**
-  - H1 40 → 72px;
-  - H2 30 → 48px;
-  - H3 20 → 24px;
-  - teks 16 → 18px;
-  - kecil 14px.
+Mengikuti template BAYU (disetujui pemilik, 26 Des 2026). Semua font di-host sendiri lewat `@fontsource`.
+
+- **Judul dan teks:** Plus Jakarta Sans (400 sampai 800), judul rapat (letter-spacing -0.035em).
+- **Nomor besar dan judul penutup:** Barlow Condensed 800.
+- **Satu kata miring per judul:** Instrument Serif italic, ditulis `*kata*` di berkas bahasa.
+- **Label kecil** (topik, langkah, usia): JetBrains Mono, minimal 12,5px, tanpa huruf besar berjarak lebar.
+- Tulisan `myrobo` selalu gambar vektor dari logo resmi, bukan font.
 
 ## Motif identitas
 
-1. **Stiker:** label dan tombol utama berwarna kuning dengan garis tepi `malam` 2px dan bayangan keras tanpa blur (offset 0 4px, `malam`). Diambil dari kotak kuning bergaris di poster Instagram (mis. "Berhitung atau Berkreasi?"). Ini satu-satunya bayangan besar di halaman. Alasannya identitas, bukan elevasi (R-12).
+1. **Kartu cetak:** garis tepi `malam` 1,8px dengan bayangan keras tanpa blur (8px 8px) berwarna `krem`, `kabut`, atau `langit`. Kuning tetap khusus tombol utama.
 2. **Garis sirkuit:** garis tipis cyan dengan titik bulat di ujung, diambil dari pola sirkuit/hexagon di banner resmi.
    - Dipakai sebagai **penghubung**: jalur antar level kursus, alur metode pembelajaran, dan pemisah bagian.
    - Tidak dipakai sebagai latar penuh halaman (R-07: identitas banner, dipakai terbatas).
@@ -75,51 +73,35 @@ Semua warna diukur langsung dari file-file itu.
 
 ## Bentuk
 
-- **Radius:**
-  - kartu dan panel 16px;
-  - tombol dan stiker 12px;
-  - gambar 12px;
-  - tidak ada yang berbentuk pil kecuali penanda status kecil (R-11).
-- **Bayangan:** hanya bayangan stiker (lihat motif). Satu pengecualian: bayangan tipis di navbar mengambang, supaya kotak putihnya terpisah dari bagian putih di bawahnya.
+- **Radius:** kartu 16 sampai 22px, gambar 10 sampai 14px, tombol utama berbentuk pil dengan lingkaran ikon.
+- **Bayangan:** hanya bayangan keras kartu cetak.
 - **Glow dan glassmorphism:** tidak dipakai.
 - **Ikon:** set kecil yang digambar khusus (SVG garis 2px, sudut membulat) untuk WhatsApp, Instagram, TikTok, YouTube, Facebook, peta, jam, dan panah navigasi galeri. Ikon fitur tidak dipakai. Kartu memakai foto kegiatan atau maskot, bukan ikon generik (R-04).
 
-## Komposisi beranda (RHYTHM 2: konsisten, dengan jeda yang disengaja)
+## Komposisi beranda
 
-| # | Bagian | Komposisi | Alasan |
-|---|---|---|---|
-| 0 | Navbar | Kotak putih radius 16px yang mengambang di atas latar, tetap terlihat saat digulir. | Referensi layout pemilik (25 Des 2026). |
-| 1 | Hero | Judul Fredoka krem besar rata tengah (sampai 88px), sub dan dua tombol di bawahnya. Lalu ruang kelas robotik bergaris selebar layar dengan maskot 3D di tengah sebagai satu-satunya yang berwarna penuh. Gradasi vertikal: teks selalu di atas `malam`, `langit` hanya di area adegan. | Referensi layout pemilik. Ruang kelas menunjukkan kegiatan nyata: merakit, memprogram, piala lomba. |
-| 2 | Event | Tepat di bawah hero, hanya bila ada event mendatang. Poster utuh di kiri, nama, tanggal, lokasi, dan tombol daftar WhatsApp di kanan; event lain berupa daftar. Latar krem. Kartu kecil di pojok kiri bawah menunjuk ke bagian ini dan bisa ditutup. | Pemilik memilih ini daripada pop up yang menutupi halaman (26 Des 2026). |
-| 3 | Kenapa Pilih Kami | Kolom rata tengah tanpa bingkai kartu: foto dalam lingkaran krem (nomor bila belum ada foto), judul, teks pendek. 3 kolom di desktop, 4 kolom bila isinya tepat 4. | Referensi layout pemilik. Semua keunggulan setara, jadi ukurannya sama (R-14). |
-| 4 | Kursus | **Jalur naik**: level-level sebagai anak tangga yang naik dari kiri ke kanan, dihubungkan garis sirkuit. Memilih level membuka panel krem berisi gambar, usia, deskripsi, poin materi. | Level kursus memang berjenjang. Tab di mockup-3 dipertahankan sebagai cara memilih. |
-| 5 | Belajar Apa Saja | Deretan gambar besar dengan judul di bawah, posisi naik-turun bergantian (desktop). Di HP digeser horizontal. | Variasi dari bagian 3. Isinya visual. |
-| 6 | Metode Pembelajaran | Alur berurutan yang digambar garis sirkuit dan menyala saat discroll. Jumlah langkah mengikuti isi panel (tidak dipaksa 3). | Metode adalah proses berurutan (R-05). |
-| 7 | Prestasi | Pita `malam`: satu kompetisi utama dengan foto sampul besar, daftar juara dengan label stiker kuning. Kompetisi lain berupa kartu kecil. Tautan ke `/kompetisi`. | Gaya poster "Selamat & Sukses" di Instagram. |
-| 8 | Sekolah mitra | Pita putih, logo selalu berjalan pelan ke kiri, diulang bila mitranya sedikit (berhenti saat disorot atau `prefers-reduced-motion`). Tidak tepat di bawah hero. | Bukti nyata kerja sama sekolah. |
-| 9 | Lokasi | Dua kolom: peta (Leaflet/OSM) dan daftar lokasi. | Orang tua mencari lokasi terdekat. |
-| 10 | Testimoni | Satu atau dua kutipan besar, tanpa avatar karangan. Hanya bila ada. | R-18. |
-| 11 | Coba Kelas Gratis | Pita `malam`: judul krem dan tombol stiker kiri, maskot dalam lingkaran `langit` kanan yang terpotong tepi bawah. | Referensi layout pemilik. |
-| 12 | FAQ | Akordeon krem di atas `malam` (`<details>`). Hanya bila ada. | Mockup-5. |
-| 13 | Footer | Latar `malam`: logo, alamat, kode QR WhatsApp (tombol di HP), media sosial, lokasi. Ditutup tulisan `myrobo` dari logo resmi (vektor, bukan font) selebar wadah, hanya separuh atasnya yang tampil di tepi bawah halaman, gradasi putih ke `kabut`. | Referensi layout pemilik. Putih senada dengan alas logo dan QR di atasnya; kuning tetap khusus untuk tombol. |
+Susunan mengikuti template BAYU; pemetaannya di `docs/superpowers/specs/2026-12-26-layout-bayu-design.md`.
+Urutan: hero, event, pita mitra, pernyataan, metode, keunggulan, kursus, belajar, prestasi, lokasi, testimoni, FAQ, coba kelas gratis, footer.
 
-**Halaman detail** (`/kursus`, `/kompetisi`, `/kompetisi/{slug}`, `/program-sekolah`, `/tentang-kami`) memakai komponen yang sama:
-- kepala halaman pendek berlatar banner resmi yang agak diburamkan, dilapisi `malam` (lebih pekat di sisi teks), dengan garis sirkuit (permintaan pemilik, 26 Des 2026);
-- isi di atas putih/krem.
+- Nomor besar (01 sampai 05) dihitung dari bagian yang tampil, jadi tidak pernah meloncat.
+- Item tanpa foto memakai `partials/ganti-foto` (maskot dan nomor). Foto dari panel otomatis menggantikannya. Tidak ada foto stok.
+- Halaman menu diawali kartu berisi banner resmi yang diburamkan dan dilapisi `malam`.
+- Kompetisi memakai linimasa per tahun; Tentang Kami memuat banner yang terbelah tiga lalu menyatu.
 
-## Gerak (MOTION 3, dengan batas)
+## Gerak
 
-| Gerak | Tujuan | Di HP / reduced-motion |
+| Gerak | Berkas | HP / reduced-motion |
 |---|---|---|
-| Maskot 3D mengikuti kursor, antena bergoyang | Sambutan, titik fokus tunggal hero | Gambar statis. Reduced-motion: tanpa animasi. |
-| Maskot berputar dan mengecil saat hero discroll | Transisi ke isi | Tidak ada |
-| Jalur kursus dan alur metode "tergambar" saat discroll (dipin di desktop) | Menunjukkan urutan | Tergambar penuh tanpa pin |
-| Kerangka berkilau (skeleton) saat pindah halaman lebih dari 150 md dan saat foto dimuat | Menunjukkan halaman sedang dibuka | Reduced-motion: kerangka diam |
-| Kartu event naik pelan 4 detik setelah beranda dibuka | Memberi tahu ada event tanpa menutupi halaman | Langsung tampil bila reduced-motion |
-| Logo mitra berjalan | Menunjukkan jumlah mitra tanpa memakan tempat | Diam, bisa digeser |
+| Banner hero membesar, memburam, lalu judul dan maskot 3D masuk | `koreografi.js` | HP: maskot gambar. Reduced-motion: judul langsung tampil |
+| Foto metode berganti mengikuti langkah | `koreografi.js` | HP: foto di tiap kartu |
+| Maskot disorot per keunggulan | `koreografi.js` | Reduced-motion: semua kartu berjajar |
+| Rak kursus bergeser mengikuti gulir | `koreografi.js` | HP, layar pendek, dan reduced-motion: digeser sendiri |
+| Kartu prestasi bertumpuk, garis tergambar, huruf berjatuhan | `koreografi.js` | Reduced-motion: diam |
+| Navbar menyingkir saat digulir turun | `menu.js` | Sama |
+| Kerangka saat pindah halaman, kartu event, pita mitra | `kerangka.js`, `kartu-event.js`, CSS | Tidak berubah |
 
-- Tidak ada fade-up massal di setiap elemen, dan tidak ada animasi loop tanpa pemicu selain antena maskot yang halus (R-19).
-- Hover: tombol stiker turun 2px (bayangan mengecil), seperti ditekan.
+- Kelas `.motion` di `<html>` menyalakan semua gerak. Tanpa kelas itu tidak ada bagian yang dipin dan semua isi terbaca.
+- Isi yang belum masuk layar tidak boleh memakai `visibility: hidden` atau `display: none`, supaya tetap terbaca pembaca layar dan bisa dicapai keyboard.
 
 ## Tema
 

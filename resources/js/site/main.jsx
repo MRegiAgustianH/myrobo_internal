@@ -3,6 +3,7 @@
 import './menu.js';
 import { pasangPulau } from './pasang-pulau.js';
 import { pasangPeta } from './peta.js';
+import { pasangPilih } from './pilih.js';
 import { pasangGerak } from './gerak.js';
 import { pasangKodeQr } from './kode-qr.js';
 import { pasangKerangka } from './kerangka.js';
@@ -12,9 +13,9 @@ import { pasangKartuEvent } from './kartu-event.js';
 pasangKerangka();
 
 pasangPulau('hero', () => import('./pulau/Hero.jsx'), { segera: true });
-pasangPulau('kursus', () => import('./pulau/JalurKursus.jsx'));
 pasangPulau('galeri', () => import('./pulau/Galeri.jsx'));
 pasangPeta();
+pasangPilih();
 pasangGerak();
 pasangKodeQr();
 pasangTombolWa();

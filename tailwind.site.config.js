@@ -14,6 +14,7 @@ export default {
             colors: {
                 malam: '#0B2D72',
                 krem: '#F6E7BC',
+                kertas: '#FBF6E8',    // krem yang diencerkan: latar halaman
                 kuning: '#F9CA39',
                 langit: '#186FB1',
                 sirkuit: '#0AC4E0',
@@ -22,8 +23,11 @@ export default {
                 kabut: '#C9D6EE',     // teks sekunder di atas malam (8.78:1)
             },
             fontFamily: {
-                judul: ['"Fredoka Variable"', 'Fredoka', ...defaultTheme.fontFamily.sans],
-                sans: ['Poppins', ...defaultTheme.fontFamily.sans],
+                judul: ['"Plus Jakarta Sans Variable"', ...defaultTheme.fontFamily.sans],
+                sans: ['"Plus Jakarta Sans Variable"', ...defaultTheme.fontFamily.sans],
+                padat: ['"Barlow Condensed"', '"Arial Narrow"', 'Impact', ...defaultTheme.fontFamily.sans],
+                miring: ['"Instrument Serif"', 'Georgia', ...defaultTheme.fontFamily.serif],
+                mono: ['"JetBrains Mono Variable"', ...defaultTheme.fontFamily.mono],
             },
             borderRadius: {
                 kartu: '16px',
@@ -41,7 +45,7 @@ export default {
             },
         },
     },
-    // jumlah kolom mengikuti jumlah konten dari panel (dibangun dinamis di Blade)
-    safelist: [{ pattern: /grid-cols-[1-4]/, variants: ['md', 'lg'] }],
+    // nama kelas yang dirangkai di Blade tidak terbaca pemindai Tailwind
+    safelist: [{ pattern: /^(berkas--[0-3]|ganti--[0-2]|tombol--(putih|garis))$/ }],
     plugins: [],
 };

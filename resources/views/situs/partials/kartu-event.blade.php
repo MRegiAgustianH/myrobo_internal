@@ -1,7 +1,7 @@
 {{-- Pemberitahuan event terdekat di pojok. Tersembunyi sampai kartu-event.js menampilkannya.
      Di HP berada di atas tombol WhatsApp melayang. --}}
 <aside data-kartu-event="{{ $e->id }}-{{ $e->tanggal_mulai->format('Ymd') }}" aria-label="{{ __('situs.event.judul') }}" hidden
-       class="kartu-event fixed z-40 left-4 md:left-6 {{ $waUrl ? 'bottom-24' : 'bottom-4' }} md:bottom-6 w-[min(21rem,calc(100vw-2rem))] rounded-kartu border-2 border-malam bg-white">
+       class="kartu-event fixed z-40 left-4 md:left-6 {{ $waUrl ? 'bottom-24' : 'bottom-4' }} md:bottom-6 w-[min(21rem,calc(100vw-2rem))] kartu">
     <div class="flex items-center">
         <a href="#event" class="group flex flex-1 min-w-0 items-center gap-3 p-3">
             @if($e->poster)

@@ -4,31 +4,28 @@
 @foreach($halaman as $h)
 <template data-kerangka="{{ $h }}">
     @if($h === 'beranda')
-    <div class="tulang-gelap di-bawah-navbar min-h-full bg-gradient-to-b from-malam from-45% to-langit">
-        <div class="wadah flex flex-col items-center pt-10 md:pt-14">
-            <div class="tulang h-10 md:h-20 w-[85%] max-w-4xl"></div>
-            <div class="tulang h-10 md:h-20 w-[65%] max-w-2xl mt-3"></div>
-            <div class="tulang h-5 w-[70%] max-w-md mt-7"></div>
-            <div class="flex flex-wrap justify-center gap-3 mt-7">
-                <div class="tulang h-[52px] w-60"></div>
-                <div class="tulang h-[52px] w-44"></div>
-            </div>
-            <div class="tulang !rounded-[45%_45%_18%_18%] w-44 h-56 lg:w-60 lg:h-80 mt-14"></div>
+    <div class="hero__poster flex flex-col justify-center gap-6 min-h-full pt-24 pb-6">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="tulang h-24 md:h-44 w-full md:w-[52%]"></div>
+            <div class="tulang h-14 w-56"></div>
         </div>
+        <div class="tulang !rounded-[20px] w-full h-[34vh] md:h-[46vh]"></div>
+        <div class="tulang h-7 w-64"></div>
     </div>
     @else
-    <div class="tulang-gelap di-bawah-navbar latar-banner">
-        <div class="wadah pt-10 pb-12 md:pt-16 md:pb-16">
+    <div class="di-bawah-navbar">
+        <div class="wadah pt-3 pb-6">
+        <div class="kepala-halaman latar-banner tulang-gelap">
             @if($h === 'kompetisi-detail')<div class="tulang h-5 w-40 mb-4"></div>@endif
             <div class="tulang h-10 md:h-16 w-[80%] max-w-2xl"></div>
             <div class="tulang h-6 w-[90%] max-w-xl mt-5"></div>
-            <div class="tulang h-2 w-40 mt-8"></div>
+        </div>
         </div>
     </div>
     <div class="wadah py-12 md:py-20">
         @if($h === 'kursus')
             @for($i = 0; $i < 2; $i++)
-            <div class="grid gap-8 md:grid-cols-2 items-center py-10">
+            <div class="kartu grid gap-8 md:grid-cols-2 items-center p-6 md:p-10 mb-10">
                 <div>
                     <div class="tulang h-8 w-28"></div>
                     <div class="tulang h-9 w-64 max-w-full mt-4"></div>
@@ -43,7 +40,7 @@
         @elseif($h === 'kompetisi')
             <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 @for($i = 0; $i < 6; $i++)
-                <div class="rounded-kartu overflow-hidden border-2 border-malam/10">
+                <div class="kartu overflow-hidden">
                     <div class="tulang !rounded-none w-full aspect-[4/3]"></div>
                     <div class="p-5">
                         <div class="tulang h-6 w-[80%]"></div>
@@ -59,7 +56,7 @@
                     <div class="tulang h-4 w-full mt-8"></div>
                     <div class="tulang h-4 w-[85%] mt-3"></div>
                 </div>
-                <div class="rounded-kartu bg-krem p-6 md:p-8">
+                <div class="kartu p-6 md:p-8">
                     <div class="tulang h-8 w-40"></div>
                     @for($i = 0; $i < 3; $i++)
                     <div class="flex items-center gap-4 mt-6">
@@ -82,16 +79,7 @@
                 @endfor
             </div>
         @else
-            <div class="tulang h-10 w-80 max-w-full mx-auto"></div>
-            <div class="flex flex-wrap justify-center gap-12 mt-12">
-                @for($i = 0; $i < 3; $i++)
-                <div class="w-64 flex flex-col items-center">
-                    <div class="tulang !rounded-full w-44 h-44"></div>
-                    <div class="tulang h-6 w-[80%] mt-6"></div>
-                    <div class="tulang h-4 w-full mt-3"></div>
-                </div>
-                @endfor
-            </div>
+            <div class="tulang w-full aspect-[2/1]"></div>
         @endif
     </div>
     @endif
