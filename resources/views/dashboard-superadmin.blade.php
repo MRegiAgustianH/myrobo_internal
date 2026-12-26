@@ -36,7 +36,7 @@ Dashboard Superadmin - Monitoring Semua Cabang
 <h3 class="text-base sm:text-lg font-semibold text-gray-700 mb-4">Monitoring per Cabang</h3>
 
 <div class="overflow-x-auto bg-white rounded-xl border border-gray-200 shadow-sm">
-    <table class="w-full text-sm min-w-[640px]">
+    <table class="tabel-hp w-full text-sm min-w-[640px]">
         <thead class="bg-gray-50 border-b">
             <tr class="text-gray-600 uppercase text-xs tracking-wider">
                 <th class="px-3 sm:px-4 py-3 text-left">Cabang</th>

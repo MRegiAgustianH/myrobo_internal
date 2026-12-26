@@ -26,7 +26,7 @@ Konten Website · Kompetisi & Prestasi
 </div>
 
 <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-x-auto">
-    <table class="w-full text-sm">
+    <table class="tabel-hp w-full text-sm">
         <thead class="bg-gray-50 text-gray-600 text-left">
             <tr>
                 <th class="px-4 py-3">Kompetisi</th>
@@ -51,7 +51,7 @@ Konten Website · Kompetisi & Prestasi
                     </span>
                     @if($k->di_beranda)<span class="inline-block mt-1 px-2 py-0.5 rounded-full text-xs bg-gray-100 text-gray-800">Di beranda</span>@endif
                 </td>
-                <td class="px-4 py-3 text-right whitespace-nowrap">
+                <td class="sel-aksi px-4 py-3 text-right whitespace-nowrap">
                     <a href="{{ route('konten.kompetisi.edit', $k) }}" class="inline-block p-1.5 rounded text-gray-600 hover:text-gray-900 hover:bg-gray-100" title="Ubah" aria-label="Ubah {{ $k->nama_id }}">
                         <i data-feather="edit-2" class="w-4 h-4"></i>
                     </a>

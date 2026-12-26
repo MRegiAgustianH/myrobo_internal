@@ -1,32 +1,32 @@
 {{-- OVERLAY MOBILE --}}
 <div
-    x-show="sidebarOpen"
-    @click="sidebarOpen = false"
+    x-show="sidebarOpen" x-cloak
+    @click="tutup()"
     x-transition.opacity
-    class="fixed inset-0 z-30 bg-black/40 md:hidden">
+    class="fixed inset-0 z-30 bg-black/40 lg:hidden">
 </div>
 
 {{-- SIDEBAR --}}
-<aside
-    class="fixed md:static inset-y-0 left-0 z-40
-           w-64 max-w-[85vw] md:max-w-none md:w-56
-           min-h-screen
+<aside id="sidebar" aria-label="Menu utama"
+    class="sidebar fixed lg:sticky top-0 left-0 z-40 shrink-0
+           w-72 max-w-[85vw] lg:max-w-none lg:w-56
            bg-[#8FBFC2]
-           transform transition-transform duration-300 ease-out
-           -translate-x-full md:translate-x-0
+           transition-[transform,visibility] duration-300 ease-out motion-reduce:transition-none
+           invisible -translate-x-full lg:visible lg:translate-x-0
            flex flex-col text-gray-800 shadow-xl"
-    :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
+    :class="{ 'invisible -translate-x-full': !sidebarOpen, 'visible translate-x-0': sidebarOpen }"
+    @touchstart.passive="mulaiGeser($event)" @touchend.passive="selesaiGeser($event)">
 
     {{-- LOGO + TOMBOL TUTUP (MOBILE) --}}
     <div class="relative flex justify-center items-center pt-4 pb-2 shrink-0">
         <img src="{{ asset('images/applogo.png') }}"
-            class="h-16 md:h-24 object-contain drop-shadow-sm select-none">
+            alt="MyRobo" class="h-14 lg:h-24 object-contain drop-shadow-sm select-none">
 
         <button
-            @click="sidebarOpen = false"
-            class="absolute top-3 right-3 p-2 rounded-lg
+            type="button" x-ref="tutupMenu" @click="tutup()"
+            class="absolute top-2 right-2 w-11 h-11 inline-flex items-center justify-center rounded-lg
                    text-gray-700 hover:bg-white/60 active:bg-white/80
-                   transition md:hidden"
+                   transition lg:hidden"
             aria-label="Tutup menu">
             <i data-feather="x" class="w-5 h-5"></i>
         </button>
@@ -35,12 +35,12 @@
 
     {{-- NAV --}}
     <nav
-        class="flex-1 px-3 space-y-6 overflow-y-auto text-sm pb-6
+        class="sidebar__nav flex-1 min-h-0 px-3 space-y-6 overflow-y-auto overscroll-contain text-sm pb-6
                scrollbar-thin scrollbar-thumb-white/40 scrollbar-track-transparent">
 
     @php
-        $menuClass = 'group flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200';
-        $active = 'bg-white text-gray-900 font-semibold shadow';
+        $menuClass = 'group flex items-center gap-3 px-3 py-3 lg:py-2.5 rounded-xl transition-all duration-200';
+        $active = 'menu-aktif bg-white text-gray-900 font-semibold shadow';
         $hover  = 'hover:bg-white/80 hover:translate-x-1';
     @endphp
 
@@ -96,7 +96,7 @@
         </p>
 
         <a href="{{ route('admin.materi.index') }}" data-module="materi"
-           class="{{ $menuClass }} {{ request()->routeIs('materi.*') ? $active : $hover }}">
+           class="{{ $menuClass }} {{ request()->routeIs('admin.materi.*', 'materi.*') ? $active : $hover }}">
             <i data-feather="book-open" class="w-4 h-4"></i>
             Materi
         </a>
@@ -209,7 +209,7 @@
         </a>
 
         <a href="{{ route('admin.materi.index') }}"
-           class="{{ $menuClass }} mt-1 {{ request()->routeIs('materi.*') ? $active : $hover }}">
+           class="{{ $menuClass }} mt-1 {{ request()->routeIs('admin.materi.*', 'materi.*') ? $active : $hover }}">
             <i data-feather="book-open" class="w-4 h-4"></i>
             Materi & Modul
         </a>
@@ -358,8 +358,8 @@
 
     @endif
 
-    {{-- ================= MANAJER INVENTARIS ================= --}}
-    @if(Auth::user()->role === 'manajer_inventaris')
+    {{-- ================= ACADEMIC DEVELOPMENT ================= --}}
+    @if(Auth::user()->role === 'academic_development')
 
     <div>
         <p class="text-[11px] uppercase tracking-wider text-gray-700 mb-2 px-3">
@@ -409,11 +409,11 @@
     </nav>
 
     {{-- PROFILE --}}
-    <div class="border-t border-white/40 p-4 text-xs shrink-0">
+    <div class="border-t border-white/40 px-3 py-3 lg:p-4 text-xs shrink-0">
 
-        <div class="flex items-center gap-3 mb-4">
+        <div class="flex items-center gap-3 mb-2 lg:mb-4 px-1 lg:px-0">
             <div
-                class="w-10 h-10 rounded-full bg-white text-gray-900
+                class="w-10 h-10 shrink-0 rounded-full bg-white text-gray-900
                        flex items-center justify-center shadow">
                 <i data-feather="user" class="w-4 h-4"></i>
             </div>
@@ -428,8 +428,9 @@
             </div>
         </div>
 
+        <div class="grid grid-cols-2 gap-2 lg:block">
         <a href="{{ route('profile.edit') }}"
-           class="group flex items-center gap-3 px-3 py-2 rounded-xl
+           class="group flex items-center gap-3 px-3 py-3 lg:py-2 rounded-xl
                   hover:bg-white/80 transition">
             <i data-feather="settings" class="w-4 h-4"></i>
             Profil
@@ -438,12 +439,13 @@
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button
-                class="w-full group flex items-center gap-3 px-3 py-2 mt-1 rounded-xl
+                class="w-full group flex items-center gap-3 px-3 py-3 lg:py-2 lg:mt-1 rounded-xl
                        hover:bg-white/80 transition">
                 <i data-feather="log-out" class="w-4 h-4"></i>
                 Logout
             </button>
         </form>
+        </div>
     </div>
 
 <script>

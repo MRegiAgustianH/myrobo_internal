@@ -11,7 +11,7 @@ Dashboard Inventaris
     $unitRusak = (int) ($perKondisi['rusak'] ?? 0);
 @endphp
 
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
     <x-stat-card label="Jenis aset" :value="number_format($ringkasan->item, 0, ',', '.')" icon="box" />
     <x-stat-card label="Total unit" :value="number_format($ringkasan->unit, 0, ',', '.')" icon="layers" />
     <x-stat-card label="Total nilai aset" :value="$rupiah($ringkasan->nilai)" icon="dollar-sign" />

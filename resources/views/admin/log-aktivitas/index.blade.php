@@ -98,7 +98,7 @@ Log Aktivitas
 
 {{-- TABEL --}}
 <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-x-auto">
-    <table class="w-full text-sm min-w-[760px]">
+    <table class="tabel-hp w-full text-sm min-w-[760px]">
         <thead class="bg-gray-50 border-b text-xs uppercase tracking-wider text-gray-600">
             <tr>
                 <th class="px-4 py-3 text-left w-36">Waktu</th>

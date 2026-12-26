@@ -38,7 +38,7 @@ class UserController extends Controller
     // marketing mengelola website seluruh MyRobo (lintas cabang), jadi hanya superadmin yang membuatnya
     private const ROLE_ISTIMEWA = ['superadmin', 'admin', 'admin_cabang', 'marketing'];
 
-    private const ROLE_VALID = 'superadmin,admin,admin_cabang,admin_sekolah,instruktur,bendahara,sekretaris,manajer_inventaris,marketing';
+    private const ROLE_VALID = 'superadmin,admin,admin_cabang,admin_sekolah,instruktur,bendahara,sekretaris,academic_development,marketing';
 
     public function store(Request $request)
     {

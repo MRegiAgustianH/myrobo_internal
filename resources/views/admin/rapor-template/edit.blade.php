@@ -31,7 +31,7 @@ Template Rapor
             @if($cabangs->isNotEmpty())
             <div>
                 <label class="{{ $label }}">Cabang</label>
-                <select name="cabang_id" onchange="this.form.submit()" class="{{ $input }} min-w-[14rem]">
+                <select name="cabang_id" onchange="this.form.submit()" class="{{ $input }} sm:min-w-[14rem]">
                     <option value="">Semua cabang</option>
                     @foreach($cabangs as $c)
                     <option value="{{ $c->id }}" @selected($cabangId === $c->id)>{{ $c->nama_cabang }}</option>
@@ -41,7 +41,7 @@ Template Rapor
             @endif
             <div>
                 <label class="{{ $label }}">Materi</label>
-                <select name="materi_id" onchange="this.form.submit()" class="{{ $input }} min-w-[14rem]">
+                <select name="materi_id" onchange="this.form.submit()" class="{{ $input }} sm:min-w-[14rem]">
                     <option value="">Semua materi</option>
                     @foreach($materis as $m)
                     <option value="{{ $m->id }}" @selected($materiId === $m->id)>{{ $m->nama_materi }}</option>
@@ -98,7 +98,7 @@ Template Rapor
                    placeholder="mis. MyRobo Cabang Cianjur">
             <p class="text-xs text-gray-500 mt-1">Semester dan tahun ajaran selalu tampil otomatis di bawahnya.</p>
         </div>
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
                 <label class="{{ $label }}">Warna header tabel</label>
                 <div class="flex items-center gap-2">
@@ -137,8 +137,8 @@ Template Rapor
             <div class="flex items-center gap-4">
                 <img src="{{ $urlGambar($template->logo_kanan) ?? asset(\App\Models\RaporTemplate::LOGO_BAWAAN) }}"
                      alt="Logo kanan" class="h-14 w-14 object-contain border border-gray-200 rounded bg-white">
-                <div class="space-y-1">
-                    <input type="file" name="logo_kanan_file" accept="image/png,image/jpeg" class="text-sm">
+                <div class="space-y-1 min-w-0">
+                    <input type="file" name="logo_kanan_file" accept="image/png,image/jpeg" class="text-sm w-full">
                     @if($template->logo_kanan)
                     <label class="flex items-center gap-2 text-xs text-gray-600">
                         <input type="checkbox" name="hapus_logo_kanan" value="1" class="rounded border-gray-300"> Kembali ke logo aplikasi
@@ -202,8 +202,8 @@ Template Rapor
                 @else
                 <div class="h-14 w-24 flex items-center justify-center border border-dashed border-gray-300 rounded text-xs text-gray-400">kosong</div>
                 @endif
-                <div class="space-y-1">
-                    <input type="file" name="ttd_file" accept="image/png,image/jpeg" class="text-sm">
+                <div class="space-y-1 min-w-0">
+                    <input type="file" name="ttd_file" accept="image/png,image/jpeg" class="text-sm w-full">
                     @if($template->ttd)
                     <label class="flex items-center gap-2 text-xs text-gray-600">
                         <input type="checkbox" name="hapus_ttd" value="1" class="rounded border-gray-300"> Hapus tanda tangan
@@ -256,15 +256,15 @@ Template Rapor
                     @csrf @method('PUT')
                     <input type="hidden" name="aspek" value="{{ $k->aspek }}">
                     <input type="number" name="urutan" value="{{ $k->urutan }}" min="0" max="999" title="Urutan"
-                           class="col-span-1 border border-gray-300 rounded-lg px-2 py-1.5 text-sm">
+                           class="col-span-3 md:col-span-1 border border-gray-300 rounded-lg px-2 py-1.5 text-sm">
                     <input name="nama" value="{{ $k->nama }}" required maxlength="100"
-                           class="col-span-3 border border-gray-300 rounded-lg px-2 py-1.5 text-sm font-medium">
+                           class="col-span-9 md:col-span-3 border border-gray-300 rounded-lg px-2 py-1.5 text-sm font-medium">
                     <input name="keterangan" value="{{ $k->keterangan }}" maxlength="255"
-                           class="col-span-5 border border-gray-300 rounded-lg px-2 py-1.5 text-sm">
-                    <label class="col-span-1 flex items-center gap-1 text-xs text-gray-600">
+                           class="col-span-12 md:col-span-5 border border-gray-300 rounded-lg px-2 py-1.5 text-sm">
+                    <label class="col-span-4 md:col-span-1 flex items-center gap-1 text-xs text-gray-600">
                         <input type="checkbox" name="aktif" value="1" class="rounded border-gray-300" @checked($k->aktif)> aktif
                     </label>
-                    <div class="col-span-2 flex justify-end gap-2">
+                    <div class="col-span-8 md:col-span-2 flex justify-end gap-2">
                         <button class="text-xs px-3 py-1.5 rounded-lg border border-gray-300 hover:bg-gray-50">Simpan</button>
                         <button form="hapus-komponen-{{ $k->id }}" class="text-xs px-2 py-1.5 text-gray-500 hover:text-red-600">Hapus</button>
                     </div>
@@ -288,12 +288,12 @@ Template Rapor
                 @csrf
                 <input type="hidden" name="aspek" value="{{ $kodeAspek }}">
                 <input type="number" name="urutan" value="{{ ($komponens->where('aspek', $kodeAspek)->max('urutan') ?? 0) + 1 }}" min="0" max="999"
-                       class="col-span-1 border border-dashed border-gray-300 rounded-lg px-2 py-1.5 text-sm">
+                       class="col-span-3 md:col-span-1 border border-dashed border-gray-300 rounded-lg px-2 py-1.5 text-sm">
                 <input name="nama" required maxlength="100" placeholder="Komponen baru"
-                       class="col-span-3 border border-dashed border-gray-300 rounded-lg px-2 py-1.5 text-sm">
+                       class="col-span-9 md:col-span-3 border border-dashed border-gray-300 rounded-lg px-2 py-1.5 text-sm">
                 <input name="keterangan" maxlength="255" placeholder="Keterangan"
-                       class="col-span-6 border border-dashed border-gray-300 rounded-lg px-2 py-1.5 text-sm">
-                <div class="col-span-2 flex justify-end">
+                       class="col-span-12 md:col-span-6 border border-dashed border-gray-300 rounded-lg px-2 py-1.5 text-sm">
+                <div class="col-span-12 md:col-span-2 flex justify-end">
                     <button class="text-xs px-3 py-1.5 rounded-lg bg-gray-900 text-white hover:bg-gray-800">Tambah</button>
                 </div>
             </form>

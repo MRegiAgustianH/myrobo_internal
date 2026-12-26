@@ -12,7 +12,7 @@ Rekap Absensi
       class="bg-[#F6FAFB] border border-[#E3EEF0]
              rounded-2xl shadow-sm mb-6 p-5">
 
-    <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+    <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 items-end">
 
         {{-- JENIS PESERTA --}}
         <div>

@@ -6,13 +6,19 @@ Manajemen Materi
 
 @section('content')
 
+@php
+    $bolehTambah = user_can('materi', 'create');
+    $bolehUbah   = user_can('materi', 'update');
+    $bolehHapus  = user_can('materi', 'delete');
+@endphp
+
 {{-- ACTION BAR --}}
 <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-5">
     <h2 class="text-lg font-semibold text-gray-700">
         Daftar Materi
     </h2>
 
-    @if(! $readonly)
+    @if($bolehTambah)
     <button onclick="openCreateModal()"
         class="inline-flex items-center gap-2 bg-[#8FBFC2] hover:bg-[#6FA9AD] text-white px-4 py-2 rounded-lg text-sm transition">
         <i data-feather="plus" class="w-4 h-4"></i>
@@ -22,11 +28,7 @@ Manajemen Materi
 
 </div>
 
-@if(session('success'))
-<div class="mb-4 p-3 rounded bg-green-100 text-green-700">
-    {{ session('success') }}
-</div>
-@endif
+@include('admin.materi.pesan')
 
 {{-- ================= MOBILE CARD VIEW ================= --}}
 <div class="grid grid-cols-1 gap-4 md:hidden">
@@ -65,19 +67,20 @@ Manajemen Materi
             Kompetensi
         </a>
 
-        {{-- ADMIN ONLY --}}
-        @if(! $readonly)
-            <button onclick='openEditModal(@json($m))'
+        @if($bolehUbah)
+            <button data-aksi="ubah" onclick='openEditModal(@json($m))'
                 class="flex-1 bg-yellow-100 text-yellow-700 text-xs py-2 rounded">
                 Edit
             </button>
+        @endif
 
+        @if($bolehHapus)
             <form action="{{ route('admin.materi.destroy',$m->id) }}"
                 method="POST"
                 onsubmit="return confirmDelete(event)">
                 @csrf
                 @method('DELETE')
-                <button
+                <button data-aksi="hapus"
                     class="bg-red-100 text-red-700 text-xs px-3 py-2 rounded">
                     Hapus
                 </button>
@@ -138,19 +141,20 @@ Manajemen Materi
                 Kompetensi
             </a>
 
-            {{-- ADMIN ONLY --}}
-            @if(! $readonly)
-                <button onclick='openEditModal(@json($m))'
+            @if($bolehUbah)
+                <button data-aksi="ubah" onclick='openEditModal(@json($m))'
                     class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded text-xs">
                     Edit
                 </button>
+            @endif
 
+            @if($bolehHapus)
                 <form action="{{ route('admin.materi.destroy',$m->id) }}"
                     method="POST"
                     onsubmit="return confirmDelete(event)">
                     @csrf
                     @method('DELETE')
-                    <button
+                    <button data-aksi="hapus"
                         class="bg-red-100 text-red-700 px-3 py-1 rounded text-xs">
                         Hapus
                     </button>
@@ -170,7 +174,7 @@ Manajemen Materi
 
 <div class="mt-4">{{$materis->links()}}</div>
 
-@if(! $readonly)
+@if($bolehTambah || $bolehUbah || $bolehHapus)
 {{-- ================= SCRIPT ================= --}}
 <script>
 function openCreateModal() {
@@ -189,7 +193,7 @@ function openEditModal(data) {
         html: materiForm(data),
         showConfirmButton: false,
         width: 600,
-        footer: actionButtons(`${window.INTERNAL_BASE}/materi/${data.id}`, 'PUT')
+        footer: actionButtons(`${window.INTERNAL_BASE}/admin/materi/${data.id}`, 'PUT')
     });
 }
 
@@ -214,13 +218,13 @@ function materiForm(data = {}) {
             <label class="block mb-1 font-medium">Nama Materi</label>
             <input id="nama_materi"
                 class="w-full px-3 py-2 border rounded"
-                value="${data.nama_materi ?? ''}">
+                value="${esc(data.nama_materi)}">
         </div>
         <div>
             <label class="block mb-1 font-medium">Deskripsi</label>
             <textarea id="deskripsi"
                 class="w-full px-3 py-2 border rounded"
-                rows="3">${data.deskripsi ?? ''}</textarea>
+                rows="3">${esc(data.deskripsi)}</textarea>
         </div>
         <div>
             <label class="block mb-1 font-medium">Status</label>
@@ -247,9 +251,9 @@ function submitForm(action, method) {
     form.innerHTML = `
         <input type="hidden" name="_token" value="${document.getElementById('csrf').value}">
         ${method !== 'POST' ? `<input type="hidden" name="_method" value="${method}">` : ''}
-        <input type="hidden" name="nama_materi" value="${document.getElementById('nama_materi').value}">
-        <input type="hidden" name="deskripsi" value="${document.getElementById('deskripsi').value}">
-        <input type="hidden" name="status" value="${document.getElementById('status').value}">
+        <input type="hidden" name="nama_materi" value="${esc(document.getElementById('nama_materi').value)}">
+        <input type="hidden" name="deskripsi" value="${esc(document.getElementById('deskripsi').value)}">
+        <input type="hidden" name="status" value="${esc(document.getElementById('status').value)}">
     `;
     document.body.appendChild(form);
     form.submit();

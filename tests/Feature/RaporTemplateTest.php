@@ -127,7 +127,7 @@ test('halaman template terbuka untuk admin cabang, sekretaris, dan superadmin', 
 test('role lain tidak bisa membuka template rapor', function (string $role) {
     $user = User::factory()->create(['role' => $role, 'cabang_id' => $this->cjr->id]);
     $this->actingAs($user)->get(route('rapor-template.edit'))->assertForbidden();
-})->with(['instruktur', 'bendahara', 'admin_sekolah', 'manajer_inventaris']);
+})->with(['instruktur', 'bendahara', 'admin_sekolah', 'academic_development']);
 
 test('tahun ajaran mengikuti semester, bukan sekadar tahun sekarang', function () {
     expect(RaporTemplate::tahunAjaran(Carbon::parse('2026-12-15')))->toBe('2026 – 2027')

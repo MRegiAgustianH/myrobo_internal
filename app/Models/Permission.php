@@ -53,7 +53,7 @@ class Permission extends Model
             'bendahara'     => 'Bendahara',
             'admin_sekolah' => 'Admin Sekolah',
             'instruktur'    => 'Instruktur',
-            'manajer_inventaris' => 'Manajer Inventaris',
+            'academic_development' => 'Academic Development',
             'marketing'     => 'Marketing',
         ];
     }
@@ -77,12 +77,12 @@ class Permission extends Model
         }
 
         // Data aset hanya untuk pengelola inventaris dan admin
-        if ($module === 'aset' && ! in_array($role, ['superadmin', 'admin_cabang', 'manajer_inventaris'], true)) {
+        if ($module === 'aset' && ! in_array($role, ['superadmin', 'admin_cabang', 'academic_development'], true)) {
             return [false, false, false, false];
         }
 
         return match ($role) {
-            'manajer_inventaris' => $module === 'aset' ? [true, true, true, true] : [false, false, false, false],
+            'academic_development' => $module === 'aset' ? [true, true, true, true] : [false, false, false, false],
             'superadmin'   => [true, true, true, true],
             'admin_cabang' => [true, true, true, false],
             'sekretaris'   => match ($module) {

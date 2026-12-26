@@ -185,7 +185,7 @@ Pembayaran Bulanan
 
 {{-- ================= TABEL PEMBAYARAN ================= --}}
 <div class="bg-white border rounded-2xl shadow-sm overflow-x-auto">
-<table class="min-w-full text-sm">
+<table class="tabel-hp min-w-full text-sm">
 <thead class="bg-[#F6FAFB] border-b">
 <tr>
     <th class="px-4 py-2">No</th>
@@ -206,24 +206,23 @@ Pembayaran Bulanan
     <td class="px-4 py-2">{{ $i+1 }}</td>
     <td class="px-4 py-2">{{ $p->nama }}</td>
     <td class="px-4 py-2">Sekolah</td>
-    <input type="hidden" name="pembayaran[{{ $p->id }}][jenis]" value="sekolah">
-    <input type="hidden" name="pembayaran[{{ $p->id }}][sekolah_id]" value="{{ $p->sekolah_id }}">
+    <input type="hidden" name="pembayaran[sekolah_{{ $p->id }}][jenis]" value="sekolah">
     <td class="text-center">
         <input type="checkbox"
-            name="pembayaran[{{ $p->id }}][status]"
+            name="pembayaran[sekolah_{{ $p->id }}][status]"
             class="pay-check"
             {{ $pay?->status === 'lunas' ? 'checked' : '' }}>
     </td>
     <td class="text-center">
         <input type="number"
-               name="pembayaran[{{ $p->id }}][jumlah]"
+               name="pembayaran[sekolah_{{ $p->id }}][jumlah]"
                value="{{ $pay ? $pay->jumlah : ($p->sekolah->nominal_pembayaran ?? 150000) }}"
                class="border rounded px-2 py-1 text-sm w-24 text-center pay-amount"
                {{ $pay?->status !== 'lunas' ? 'disabled' : '' }}>
     </td>
     <td class="text-center">
         <input type="date"
-            name="pembayaran[{{ $p->id }}][tanggal_bayar]"
+            name="pembayaran[sekolah_{{ $p->id }}][tanggal_bayar]"
             value="{{ $pay?->tanggal_bayar?->format('Y-m-d') }}"
             class="border rounded px-2 py-1 text-sm"
             {{ $pay?->status !== 'lunas' ? 'disabled' : '' }}>
@@ -236,26 +235,26 @@ Pembayaran Bulanan
 @foreach($homePrivates as $hp)
 @php $pay = $pembayaranMap['home_'.$hp->id] ?? null; @endphp
 <tr class="bg-gray-50">
-    <td class="px-4 py-2">â€“</td>
+    <td class="px-4 py-2">–</td>
     <td class="px-4 py-2">{{ $hp->nama_peserta }}</td>
     <td class="px-4 py-2">Home Private</td>
-    <input type="hidden" name="pembayaran[{{ $hp->id }}][jenis]" value="home_private">
+    <input type="hidden" name="pembayaran[home_{{ $hp->id }}][jenis]" value="home_private">
     <td class="text-center">
         <input type="checkbox"
-            name="pembayaran[{{ $hp->id }}][status]"
+            name="pembayaran[home_{{ $hp->id }}][status]"
             class="pay-check"
             {{ $pay?->status === 'lunas' ? 'checked' : '' }}>
     </td>
     <td class="text-center">
         <input type="number"
-               name="pembayaran[{{ $hp->id }}][jumlah]"
+               name="pembayaran[home_{{ $hp->id }}][jumlah]"
                value="{{ $pay ? $pay->jumlah : 450000 }}"
                class="border rounded px-2 py-1 text-sm w-24 text-center pay-amount"
                {{ $pay?->status !== 'lunas' ? 'disabled' : '' }}>
     </td>
     <td class="text-center">
         <input type="date"
-            name="pembayaran[{{ $hp->id }}][tanggal_bayar]"
+            name="pembayaran[home_{{ $hp->id }}][tanggal_bayar]"
             value="{{ $pay?->tanggal_bayar?->format('Y-m-d') }}"
             class="border rounded px-2 py-1 text-sm"
             {{ $pay?->status !== 'lunas' ? 'disabled' : '' }}>

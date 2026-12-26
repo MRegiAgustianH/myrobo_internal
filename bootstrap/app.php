@@ -34,6 +34,23 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Token formulir basi (sesi habis, tombol Kembali, tab lama): jangan tampilkan "419 Page Expired".
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, \Illuminate\Http\Request $request) {
+            if ($e->getStatusCode() !== 419 || $request->expectsJson()) {
+                return null;
+            }
+
+            if (! auth()->check()) {
+                return redirect()->guest(route('login'))
+                    ->withInput($request->only('username'))
+                    ->withErrors(['sesi' => 'Sesi Anda sudah habis, silakan login lagi.']);
+            }
+
+            return $request->is('internal/login')
+                ? redirect()->route('dashboard')
+                : redirect()->back()->withErrors(['sesi' => 'Halaman sudah kedaluwarsa dan perubahan belum tersimpan. Silakan ulangi.']);
+        });
+
         // Kiriman melebihi post_max_size (mis. banyak foto HP sekaligus): kembali ke form dengan pesan jelas.
         $exceptions->render(function (\Illuminate\Http\Exceptions\PostTooLargeException $e) {
             return redirect()->back()->withErrors([

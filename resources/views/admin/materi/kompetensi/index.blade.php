@@ -6,18 +6,14 @@ Manajemen Kompetensi
 
 @section('content')
 
-{{-- FLASH MESSAGE --}}
-@if(session('success'))
-<div class="mb-4 p-3 bg-green-100 text-green-700 rounded text-sm">
-    {{ session('success') }}
-</div>
-@endif
+@php
+    $bolehTambah = user_can('materi', 'create');
+    $bolehUbah   = user_can('materi', 'update');
+    $bolehHapus  = user_can('materi', 'delete');
+@endphp
 
-@if(session('error'))
-<div class="mb-4 p-3 bg-red-100 text-red-700 rounded text-sm">
-    {{ session('error') }}
-</div>
-@endif
+{{-- FLASH MESSAGE --}}
+@include('admin.materi.pesan')
 
 {{-- ================= HEADER INFO ================= --}}
 <div class="mb-4">
@@ -35,11 +31,13 @@ Manajemen Kompetensi
         ← Kembali ke Materi
     </a>
 
+    @if($bolehTambah)
     <button onclick="openCreateModal()"
     class="inline-flex items-center gap-2 bg-[#8FBFC2] hover:bg-[#6FA9AD] text-white px-4 py-2 rounded-lg text-sm transition">
         <i data-feather="plus" class="w-4 h-4"></i>
         Tambah Kompetensi
     </button>
+    @endif
 
 </div>
 
@@ -64,17 +62,21 @@ Manajemen Kompetensi
             Indikator
         </a>
 
-        <button onclick='openEditModal(@json($k))'
+        @if($bolehUbah)
+        <button data-aksi="ubah" onclick='openEditModal(@json($k))'
         class="bg-blue-100 text-blue-700 px-3 py-1 rounded text-xs">
             Edit
         </button>
+        @endif
 
 
-        <button type="button"
+        @if($bolehHapus)
+        <button data-aksi="hapus" type="button"
             onclick="confirmDelete({{ $k->id }})"
             class="bg-red-100 text-red-700 px-3 py-1 rounded text-xs">
             Hapus
         </button>
+        @endif
 
     </div>
 
@@ -124,17 +126,21 @@ Manajemen Kompetensi
                         Indikator
                     </a>
 
-                    <button onclick='openEditModal(@json($k))'
+                    @if($bolehUbah)
+                    <button data-aksi="ubah" onclick='openEditModal(@json($k))'
                     class="bg-blue-100 text-blue-700 px-3 py-1 rounded text-xs">
                         Edit
                     </button>
+                    @endif
 
 
-                    <button type="button"
+                    @if($bolehHapus)
+                    <button data-aksi="hapus" type="button"
                         onclick="confirmDelete({{ $k->id }})"
                         class="bg-red-100 text-red-700 px-3 py-1 rounded text-xs">
                         Hapus
                     </button>
+                    @endif
 
                 </div>
             </td>
@@ -163,7 +169,7 @@ function kompetensiForm(data = {}) {
                 <label class="font-medium">Nama Kompetensi</label>
                 <input id="nama_kompetensi"
                     class="w-full border rounded-lg px-3 py-2"
-                    value="${data.nama_kompetensi ?? ''}">
+                    value="${esc(data.nama_kompetensi)}">
             </div>
         </div>
     `;
@@ -232,7 +238,7 @@ function submitForm(action, method) {
             ? `<input type="hidden" name="_method" value="${method}">`
             : ''
         }
-        <input type="hidden" name="nama_kompetensi" value="${nama}">
+        <input type="hidden" name="nama_kompetensi" value="${esc(nama)}">
     `;
 
     document.body.appendChild(form);

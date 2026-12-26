@@ -7,7 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     {{-- alamat dasar sistem internal untuk URL yang dibangun di JavaScript --}}
-    <script>window.INTERNAL_BASE = @json(url('/internal'));</script>
+    <script>window.INTERNAL_BASE = @json(url('/internal'));
+        window.esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);</script>
 
     <link rel="icon" href="{{ asset('images/tablogo.png') }}" type="image/png">
     <title>{{ config('app.name', 'MyRobo Training') }}</title>
@@ -52,30 +53,25 @@
 
 <body class="font-sans antialiased bg-gray-100">
 
-<div x-data="{ sidebarOpen: false }" class="flex min-h-screen overflow-hidden">
-
-    {{-- OVERLAY MOBILE --}}
-    <div
-        x-show="sidebarOpen"
-        x-transition.opacity
-        class="fixed inset-0 bg-black bg-opacity-50 z-30 md:hidden"
-        @click="sidebarOpen = false">
-    </div>
+{{-- overflow-x-clip, bukan overflow-hidden: overflow-hidden membuat sidebar dan bilah atas tidak bisa menempel (sticky) --}}
+<div x-data="sidebar" class="flex min-h-screen overflow-x-clip"
+     @keydown.escape.window="tutup()" @resize.window="if (window.innerWidth >= 1024) sidebarOpen = false">
 
     {{-- SIDEBAR --}}
     @include('layouts.navigation')
 
     {{-- MAIN --}}
-    <div class="flex-1 flex flex-col min-w-0">
+    <div class="flex-1 flex flex-col min-w-0" :inert="sidebarOpen">
 
         {{-- TOP BAR (MOBILE) --}}
-        <header class="bg-white shadow px-3 py-2.5 flex items-center gap-2 md:hidden sticky top-0 z-20">
+        <header class="bg-white shadow px-3 py-1.5 flex items-center gap-2 lg:hidden sticky top-0 z-20">
             <button
-                @click="sidebarOpen = true"
-                class="p-2 -ml-1 rounded-lg text-2xl leading-none
+                type="button" x-ref="bukaMenu"
+                @click="buka()"
+                class="w-11 h-11 -ml-1 inline-flex items-center justify-center rounded-lg
                        hover:bg-gray-100 active:bg-gray-200 transition"
-                aria-label="Buka menu">
-                ☰
+                aria-label="Buka menu" aria-controls="sidebar" :aria-expanded="sidebarOpen">
+                <i data-feather="menu" class="w-6 h-6"></i>
             </button>
             <span class="font-semibold truncate">MyRobo</span>
         </header>
@@ -86,6 +82,10 @@
                     @yield('header')
                 </h1>
             @endif
+
+            @error('sesi')
+                <div class="mb-4 p-3 bg-red-100 text-red-700 rounded text-sm">{{ $message }}</div>
+            @enderror
 
             @yield('content')
         </main>

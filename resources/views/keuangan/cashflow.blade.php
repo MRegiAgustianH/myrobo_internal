@@ -146,7 +146,7 @@
 {{-- ================= LIST TRANSAKSI ================= --}}
 <h3 class="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-3">Riwayat Transaksi</h3>
 <div class="bg-white border rounded-2xl shadow-sm overflow-x-auto">
-    <table class="min-w-full text-sm">
+    <table class="tabel-hp min-w-full text-sm">
         <thead class="bg-[#F6FAFB] border-b text-gray-600">
             <tr>
                 <th class="px-6 py-3 text-left">Tanggal</th>

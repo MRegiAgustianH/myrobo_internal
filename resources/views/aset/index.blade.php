@@ -38,7 +38,7 @@ Data Aset
 @endif
 
 {{-- RINGKASAN --}}
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
     <x-stat-card label="Jenis aset" :value="number_format($ringkasan->item, 0, ',', '.')" icon="box" />
     <x-stat-card label="Total unit" :value="number_format($ringkasan->unit, 0, ',', '.')" icon="layers" />
     <x-stat-card label="Total nilai aset" :value="$rupiah($ringkasan->nilai)" icon="dollar-sign" />
@@ -101,7 +101,7 @@ Data Aset
 
 {{-- TABEL --}}
 <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-x-auto">
-    <table class="w-full text-sm min-w-[960px]">
+    <table class="tabel-hp w-full text-sm min-w-[960px]">
         <thead class="bg-gray-50 border-b text-xs uppercase tracking-wider text-gray-600">
             <tr>
                 <th class="px-4 py-3 text-left">Kode aset</th>
@@ -143,7 +143,7 @@ Data Aset
                 <td class="px-4 py-3 text-right tabular-nums text-gray-700">{{ number_format($a->jumlah, 0, ',', '.') }}</td>
                 <td class="px-4 py-3 text-right tabular-nums font-semibold text-gray-900 whitespace-nowrap">{{ $rupiah($a->total_harga) }}</td>
                 @if($bolehUbah || $bolehHapus)
-                <td class="px-4 py-3 text-right whitespace-nowrap">
+                <td class="sel-aksi px-4 py-3 text-right whitespace-nowrap">
                     @if($bolehUbah)
                     <button type="button" class="text-gray-600 hover:text-gray-900 p-1" title="Ubah"
                             @click="bukaUbah(@js([

@@ -137,9 +137,13 @@ class PembayaranController extends Controller
 
         DB::transaction(function () use ($request, $mode) {
 
-            foreach ($request->pembayaran ?? [] as $id => $data) {
+            foreach ($request->pembayaran ?? [] as $kunci => $data) {
 
-                $jenis   = $data['jenis'] ?? 'sekolah';
+                // Kunci memuat jenisnya (sekolah_12 / home_12): siswa sekolah dan home private
+                // berasal dari tabel berbeda, jadi nomor ID-nya bisa sama.
+                abort_unless(preg_match('/^(sekolah|home)_(\d+)$/', (string) $kunci, $cocok), 422, 'Form pembayaran sudah usang. Muat ulang halaman lalu simpan lagi.');
+                $jenis   = $cocok[1] === 'home' ? 'home_private' : 'sekolah';
+                $id      = (int) $cocok[2];
                 $isLunas = isset($data['status']);
                 $status  = $isLunas ? 'lunas' : 'belum';
 

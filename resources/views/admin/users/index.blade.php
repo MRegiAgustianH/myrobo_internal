@@ -59,7 +59,7 @@ Manajemen User
     <div class="flex justify-between items-center text-sm">
         <span class="text-gray-500">Role</span>
         <span class="px-3 py-1 rounded-full text-xs bg-gray-100">
-            {{ ucfirst(str_replace('_',' ',$u->role)) }}
+            {{ \App\Models\Permission::roles()[$u->role] ?? ucfirst(str_replace('_',' ',$u->role)) }}
         </span>
     </div>
 
@@ -108,7 +108,7 @@ Manajemen User
     <td class="px-4 py-2">{{ $u->email }}</td>
     <td class="px-4 py-2 text-center">
         <span class="px-3 py-1 rounded-full text-xs bg-gray-100">
-            {{ ucfirst(str_replace('_',' ',$u->role)) }}
+            {{ \App\Models\Permission::roles()[$u->role] ?? ucfirst(str_replace('_',' ',$u->role)) }}
         </span>
     </td>
     <td class="px-4 py-2 text-center space-x-1">
@@ -215,7 +215,7 @@ function userForm(data = {}) {
                 <option value="admin_sekolah" ${data.role === 'admin_sekolah' ? 'selected' : ''}>Admin Sekolah</option>
                 <option value="bendahara" ${data.role === 'bendahara' ? 'selected' : ''}>Bendahara</option>
                 <option value="sekretaris" ${data.role === 'sekretaris' ? 'selected' : ''}>Sekretaris</option>
-                <option value="manajer_inventaris" ${data.role === 'manajer_inventaris' ? 'selected' : ''}>Manajer Inventaris</option>
+                <option value="academic_development" ${data.role === 'academic_development' ? 'selected' : ''}>Academic Development</option>
             </select>
         </div>
 
@@ -235,7 +235,7 @@ function userForm(data = {}) {
         </div>
 
         <div id="cabang-wrapper"
-             class="${['admin', 'admin_cabang', 'instruktur', 'bendahara', 'sekretaris', 'manajer_inventaris'].includes(data.role) ? '' : 'hidden'}">
+             class="${['admin', 'admin_cabang', 'instruktur', 'bendahara', 'sekretaris', 'academic_development'].includes(data.role) ? '' : 'hidden'}">
             <label class="block mb-1 font-medium">Cabang</label>
             @if(auth()->user()->role === 'superadmin')
             <select id="cabang_id"
@@ -281,7 +281,7 @@ function toggleSekolah() {
     }
 
     // Cabang: for admin_cabang, instruktur, bendahara, sekretaris (NOT superadmin)
-    if (['admin', 'admin_cabang', 'instruktur', 'bendahara', 'sekretaris', 'manajer_inventaris'].includes(role)) {
+    if (['admin', 'admin_cabang', 'instruktur', 'bendahara', 'sekretaris', 'academic_development'].includes(role)) {
         cabangWrapper.classList.remove('hidden');
     } else {
         cabangWrapper.classList.add('hidden');

@@ -65,7 +65,7 @@ Konten Website · {{ $def['judul'] }}
 </div>
 
 <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-x-auto">
-    <table class="w-full text-sm">
+    <table class="tabel-hp w-full text-sm">
         <thead class="bg-gray-50 text-gray-600 text-left">
             <tr>
                 @if($bisaDiurutkan)<th class="px-4 py-3 w-24">Urutan</th>@endif
@@ -137,7 +137,7 @@ Konten Website · {{ $def['judul'] }}
                     @endif
                 </td>
                 @if($bolehUbah || $bolehHapus)
-                <td class="px-4 py-3 text-right whitespace-nowrap">
+                <td class="sel-aksi px-4 py-3 text-right whitespace-nowrap">
                     @if($bolehUbah)
                     <button type="button" class="p-1.5 rounded text-gray-600 hover:text-gray-900 hover:bg-gray-100" title="Ubah" aria-label="Ubah"
                             @click="bukaUbah(@js($dataBaris($item)))">

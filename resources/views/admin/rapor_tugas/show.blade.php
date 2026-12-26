@@ -153,7 +153,7 @@
     </div>
 
     <div class="overflow-x-auto">
-        <table class="min-w-full text-sm">
+        <table class="tabel-hp min-w-full text-sm">
             <thead class="bg-gray-50 text-gray-600">
             <tr>
                 <th class="px-6 py-3 text-left">Peserta</th>
@@ -182,7 +182,7 @@
                     </span>
                 </td>
 
-                <td class="px-6 py-4 text-center">
+                <td class="sel-aksi px-6 py-4 text-center">
                     <div class="flex items-center justify-center gap-2">
 
                         <a href="{{ route('admin.rapor.verifikasi.show', $r->id) }}"

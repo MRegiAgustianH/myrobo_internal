@@ -35,7 +35,7 @@ class DashboardController extends Controller
             'bendahara'           => $this->dashboardBendahara($user, $periode),
             'sekretaris'          => $this->dashboardSekretaris($user, $periode),
             'instruktur'          => $this->dashboardInstruktur($user),
-            'manajer_inventaris'  => $this->dashboardInventaris($user),
+            'academic_development' => $this->dashboardInventaris($user),
             'marketing'           => view('dashboard-marketing'),
             default               => abort(403),
         };
@@ -188,7 +188,7 @@ class DashboardController extends Controller
     }
 
     /* ==================================================
-     | MANAJER INVENTARIS: aset cabangnya
+     | ACADEMIC DEVELOPMENT: aset cabangnya
      |================================================== */
     private function dashboardInventaris(User $user)
     {

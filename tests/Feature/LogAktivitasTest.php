@@ -79,13 +79,13 @@ test('perubahan absensi mencatat nilai sebelum dan sesudah', function () {
 test('menandai lunas tercatat, baris belum bayar otomatis tidak', function () {
     $this->actingAs($this->admin)->post('/internal/pembayaran', [
         'mode' => 'bulanan', 'bulan' => 12, 'tahun' => 2026,
-        'pembayaran' => [$this->peserta->id => ['jenis' => 'sekolah', 'sekolah_id' => $this->sekolah->id]],
+        'pembayaran' => ['sekolah_' . $this->peserta->id => ['jenis' => 'sekolah', 'sekolah_id' => $this->sekolah->id]],
     ]);
     expect(ActivityLog::where('kategori', 'pembayaran')->count())->toBe(0);
 
     $this->actingAs($this->admin)->post('/internal/pembayaran', [
         'mode' => 'bulanan', 'bulan' => 12, 'tahun' => 2026,
-        'pembayaran' => [$this->peserta->id => ['jenis' => 'sekolah', 'sekolah_id' => $this->sekolah->id, 'status' => '1']],
+        'pembayaran' => ['sekolah_' . $this->peserta->id => ['jenis' => 'sekolah', 'sekolah_id' => $this->sekolah->id, 'status' => '1']],
     ]);
 
     $log = ActivityLog::where('kategori', 'pembayaran')->sole();
@@ -107,7 +107,7 @@ test('pembayaran tidak bisa dicatat ke cabang lain lewat form', function () {
 
     $this->actingAs($this->admin)->post('/internal/pembayaran', [
         'mode' => 'bulanan', 'bulan' => 12, 'tahun' => 2026,
-        'pembayaran' => [$pesertaBdg->id => ['jenis' => 'sekolah', 'sekolah_id' => $this->sekolah->id, 'status' => '1']],
+        'pembayaran' => ['sekolah_' . $pesertaBdg->id => ['jenis' => 'sekolah', 'sekolah_id' => $this->sekolah->id, 'status' => '1']],
     ])->assertForbidden();
 
     expect(Pembayaran::count())->toBe(0);

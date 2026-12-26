@@ -11,7 +11,7 @@
 
 @php
     $padding = $size === 'lg' ? 'p-5 sm:p-6' : 'p-4 sm:p-5';
-    $valueSize = $size === 'lg' ? 'text-2xl md:text-3xl' : 'text-2xl';
+    $valueSize = $size === 'lg' ? 'text-2xl md:text-3xl' : 'text-xl sm:text-2xl';
 @endphp
 
 <div {{ $attributes->merge(['class' => "bg-white rounded-xl $padding border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200"]) }}>
@@ -22,7 +22,7 @@
             <p class="text-xs text-gray-400 mt-1">{{ $caption }}</p>
             @endif
             @if($size !== 'lg')
-            <p class="{{ $valueSize }} font-semibold leading-tight tabular-nums mt-1 {{ $valueClass }}">{{ $value }}</p>
+            <p class="{{ $valueSize }} font-semibold leading-tight tabular-nums mt-1 break-words {{ $valueClass }}">{{ $value }}</p>
             @endif
         </div>
         <div class="p-2.5 rounded-lg bg-gray-100 shrink-0">

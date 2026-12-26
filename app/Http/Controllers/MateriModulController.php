@@ -10,36 +10,28 @@ use Symfony\Component\HttpFoundation\Response;
 
 class MateriModulController extends Controller
 {
+    private const PESAN = [
+        'file_pdf.required' => 'File PDF wajib dipilih.',
+        'file_pdf.mimes'    => 'File modul harus berupa PDF.',
+        'file_pdf.max'      => 'Ukuran PDF maksimal 5 MB.',
+        'file_pdf.uploaded' => 'File gagal diunggah. Pastikan ukurannya tidak melebihi 5 MB.',
+    ];
+
     public function index(Materi $materi)
     {
-        $user = auth()->user();
+        $materi->load('moduls');
 
-        if (!in_array($user->role, ['superadmin', 'admin', 'admin_cabang', 'sekretaris', 'instruktur'])) {
-            abort(403, 'Tidak memiliki akses');
-        }
-
-        $materi->load([
-            'moduls' => fn ($q) => $q->orderBy('urutan')
-        ]);
-
-        $readonly = $user->role === 'instruktur';
-
-        return view('admin.materi.modul.index', compact(
-            'materi',
-            'readonly'
-        ));
+        return view('admin.materi.modul.index', compact('materi'));
     }
 
     public function store(Request $request, Materi $materi)
     {
-        $this->authorizeRole();
-
         $request->validate([
             'judul_modul' => 'required|string|max:255',
             'urutan'      => 'required|integer|min:1',
             'file_pdf'    => 'required|file|mimes:pdf|max:5120',
             'status'      => 'required|in:aktif,nonaktif',
-        ]);
+        ], self::PESAN);
 
         $path = $request->file('file_pdf')
             ->store('materi/' . $materi->id, 'public');
@@ -59,14 +51,12 @@ class MateriModulController extends Controller
 
     public function update(Request $request, MateriModul $modul)
     {
-        $this->authorizeRole();
-
         $request->validate([
             'judul_modul' => 'required|string|max:255',
             'urutan'      => 'required|integer|min:1',
             'file_pdf'    => 'nullable|file|mimes:pdf|max:5120',
             'status'      => 'required|in:aktif,nonaktif',
-        ]);
+        ], self::PESAN);
 
         if ($request->hasFile('file_pdf')) {
             if ($modul->file_pdf && Storage::disk('public')->exists($modul->file_pdf)) {
@@ -90,22 +80,18 @@ class MateriModulController extends Controller
 
     public function download(MateriModul $modul)
     {
-        $this->authorizeRole();
-
         if (!Storage::disk('public')->exists($modul->file_pdf)) {
             abort(404, 'File tidak ditemukan');
         }
 
         return Storage::disk('public')->download(
             $modul->file_pdf,
-            $modul->judul_modul . '.pdf'
+            $this->namaFile($modul)
         );
     }
 
     public function destroy(MateriModul $modul)
     {
-        $this->authorizeRole();
-
         if ($modul->file_pdf && Storage::disk('public')->exists($modul->file_pdf)) {
             Storage::disk('public')->delete($modul->file_pdf);
         }
@@ -118,28 +104,22 @@ class MateriModulController extends Controller
             ->with('success', 'Modul berhasil dihapus');
     }
 
-    private function authorizeRole()
+    /** Judul boleh memuat garis miring, nama file tidak. */
+    private function namaFile(MateriModul $modul): string
     {
-        $user = auth()->user();
-
-        if (!$user || !in_array($user->role, ['superadmin', 'admin', 'admin_cabang', 'sekretaris', 'instruktur'])) {
-            abort(403, 'Anda tidak memiliki akses');
-        }
+        return str_replace(['/', '\\'], '-', $modul->judul_modul) . '.pdf';
     }
 
     public function preview(MateriModul $modul)
     {
-        $this->authorizeRole();
-
-        $path = storage_path('app/public/' . $modul->file_pdf);
-
-        if (!file_exists($path)) {
+        if (!Storage::disk('public')->exists($modul->file_pdf)) {
             abort(404, 'File tidak ditemukan');
         }
 
-        return response()->file($path, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="'.$modul->judul_modul.'.pdf"',
-        ]);
+        return Storage::disk('public')->response(
+            $modul->file_pdf,
+            $this->namaFile($modul),
+            ['Content-Type' => 'application/pdf']
+        );
     }
 }

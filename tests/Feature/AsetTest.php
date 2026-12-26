@@ -10,7 +10,7 @@ beforeEach(function () {
     $this->seed(PermissionSeeder::class);
     $this->cjr = Cabang::create(['nama_cabang' => 'CIANJUR', 'kode_cabang' => 'CJR001']);
     $this->bdg = Cabang::create(['nama_cabang' => 'BANDUNG', 'kode_cabang' => 'BDG001']);
-    $this->manajer = User::factory()->create(['role' => 'manajer_inventaris', 'cabang_id' => $this->cjr->id]);
+    $this->manajer = User::factory()->create(['role' => 'academic_development', 'cabang_id' => $this->cjr->id]);
 });
 
 function dataAset(array $ubah = []): array
@@ -21,7 +21,7 @@ function dataAset(array $ubah = []): array
     ], $ubah);
 }
 
-test('manajer inventaris bisa menambah aset dan total harga dihitung otomatis', function () {
+test('academic development bisa menambah aset dan total harga dihitung otomatis', function () {
     $this->actingAs($this->manajer)->post(route('aset.store'), dataAset())->assertSessionHasNoErrors();
 
     $aset = Aset::sole();
@@ -57,7 +57,7 @@ test('validasi isian aset', function () {
     expect(Aset::count())->toBe(0);
 });
 
-test('manajer inventaris tidak bisa menyentuh aset cabang lain', function () {
+test('academic development tidak bisa menyentuh aset cabang lain', function () {
     $asetBdg = Aset::create(dataAset(['cabang_id' => $this->bdg->id, 'kode_aset' => 'BDG-1']));
 
     $this->actingAs($this->manajer)->put(route('aset.update', $asetBdg), dataAset())->assertForbidden();
@@ -65,13 +65,13 @@ test('manajer inventaris tidak bisa menyentuh aset cabang lain', function () {
     $this->actingAs($this->manajer)->get(route('aset.index'))->assertOk()->assertDontSee('BDG-1');
 });
 
-test('manajer inventaris tidak bisa memindahkan aset ke cabang lain', function () {
+test('academic development tidak bisa memindahkan aset ke cabang lain', function () {
     $this->actingAs($this->manajer)->post(route('aset.store'), dataAset(['cabang_id' => $this->bdg->id]));
 
     expect(Aset::sole()->cabang_id)->toBe($this->cjr->id);
 });
 
-test('manajer inventaris hanya bisa membuka dashboard dan data aset', function () {
+test('academic development hanya bisa membuka dashboard dan data aset', function () {
     $this->actingAs($this->manajer)->get('/internal/dashboard')->assertOk()->assertSee('Nilai aset per kategori');
     $this->actingAs($this->manajer)->get(route('aset.index'))->assertOk();
 
@@ -101,7 +101,7 @@ test('admin cabang dan superadmin bisa melihat data aset', function () {
         ->get(route('aset.index'))->assertOk()->assertSee('CJR-1')->assertSee('BDG-1');
 });
 
-test('admin cabang tidak bisa menghapus aset (hanya manajer inventaris & superadmin)', function () {
+test('admin cabang tidak bisa menghapus aset (hanya academic development & superadmin)', function () {
     $aset = Aset::create(dataAset(['cabang_id' => $this->cjr->id, 'kode_aset' => 'CJR-1']));
 
     $this->actingAs(User::factory()->create(['role' => 'admin_cabang', 'cabang_id' => $this->cjr->id]))
@@ -121,11 +121,11 @@ test('perubahan aset tercatat di log aktivitas', function () {
         ->and($log->user_id)->toBe($this->manajer->id);
 });
 
-test('superadmin bisa membuat akun manajer inventaris', function () {
+test('superadmin bisa membuat akun academic development', function () {
     $this->actingAs(User::factory()->create(['role' => 'superadmin']))->post(route('users.store'), [
         'name' => 'Rina', 'username' => 'rina', 'email' => 'rina@myrobo.id',
-        'role' => 'manajer_inventaris', 'cabang_id' => $this->cjr->id, 'password' => 'rahasia123',
+        'role' => 'academic_development', 'cabang_id' => $this->cjr->id, 'password' => 'rahasia123',
     ])->assertSessionHasNoErrors();
 
-    expect(User::firstWhere('username', 'rina')->role)->toBe('manajer_inventaris');
+    expect(User::firstWhere('username', 'rina')->role)->toBe('academic_development');
 });

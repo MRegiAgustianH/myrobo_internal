@@ -63,7 +63,7 @@ Route::middleware(['auth', 'role:superadmin,admin'])->group(function () {
 });
 
 // ================= INVENTARIS: data aset per cabang =================
-Route::middleware(['auth', 'role:superadmin,admin,admin_cabang,manajer_inventaris'])->group(function () {
+Route::middleware(['auth', 'role:superadmin,admin,admin_cabang,academic_development'])->group(function () {
     Route::get('/aset', [\App\Http\Controllers\AsetController::class, 'index'])
         ->name('aset.index')->middleware('permission:aset,read');
     Route::post('/aset', [\App\Http\Controllers\AsetController::class, 'store'])
@@ -259,7 +259,7 @@ Route::middleware(['auth','role:superadmin,admin,admin_cabang'])->group(function
 });
 
 
-// Jadwal: semua role operasional, kecuali manajer inventaris.
+// Jadwal: semua role operasional, kecuali academic development.
 Route::middleware(['auth', 'role:superadmin,admin,admin_cabang,admin_sekolah,instruktur,bendahara,sekretaris'])->group(function () {
 
     Route::get('/jadwal', [JadwalController::class, 'index'])
@@ -405,7 +405,8 @@ Route::prefix('admin')
 
     /* ================= MODUL ================= */
     Route::get('materi/{materi}/modul', [MateriModulController::class, 'index'])
-        ->name('materi.modul.index');
+        ->name('materi.modul.index')
+        ->middleware('permission:materi,read');
 
     Route::post('materi/{materi}/modul', [MateriModulController::class, 'store'])
         ->name('materi.modul.store')
@@ -420,16 +421,19 @@ Route::prefix('admin')
         ->middleware('permission:materi,delete');
 
     Route::get('materi/modul/{modul}/download', [MateriModulController::class, 'download'])
-        ->name('materi.modul.download');
+        ->name('materi.modul.download')
+        ->middleware('permission:materi,read');
 
     Route::get('materi/modul/{modul}/preview', [MateriModulController::class, 'preview'])
-        ->name('materi.modul.preview');
+        ->name('materi.modul.preview')
+        ->middleware('permission:materi,read');
 
     /* ================= KOMPETENSI ================= */
     Route::prefix('materi/{materi}/kompetensi')->group(function () {
 
         Route::get('/', [KompetensiController::class, 'index'])
-            ->name('materi.kompetensi.index');
+            ->name('materi.kompetensi.index')
+            ->middleware('permission:materi,read');
 
         Route::post('/', [KompetensiController::class, 'store'])
             ->name('materi.kompetensi.store')
@@ -445,7 +449,8 @@ Route::prefix('admin')
 
         /* ========== INDIKATOR (NESTED PALING DALAM) ========== */
         Route::get('{kompetensi}/indikator', [IndikatorKompetensiController::class, 'index'])
-            ->name('materi.kompetensi.indikator.index');
+            ->name('materi.kompetensi.indikator.index')
+            ->middleware('permission:materi,read');
 
         // halaman create/edit indikator tidak ada: tambah & ubah memakai modal di halaman index
         Route::post('{kompetensi}/indikator', [IndikatorKompetensiController::class, 'store'])
