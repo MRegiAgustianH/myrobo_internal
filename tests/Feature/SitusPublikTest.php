@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Situs\Angka;
+use App\Models\Situs\Event;
 use App\Models\Situs\Faq;
 use App\Models\Situs\Kompetisi;
 use App\Models\Situs\Kursus;
@@ -29,10 +29,9 @@ test('beranda EN memakai teks EN, fallback ke ID bila kosong', function () {
 
 test('bagian tanpa isi tidak dirender', function () {
     $this->get('/')->assertDontSee('id="testimoni"', false)->assertDontSee('id="faq"', false)
-        ->assertDontSee('id="angka"', false)->assertDontSee('id="kursus"', false)->assertDontSee('id="lokasi"', false);
+        ->assertDontSee('id="kursus"', false)->assertDontSee('id="lokasi"', false);
     Testimoni::create(['nama' => 'Ibu Rina', 'isi_id' => 'Anak saya senang', 'tampil' => true]);
-    Angka::create(['label_id' => 'Siswa aktif', 'nilai' => '120', 'tampil' => true]);
-    $this->get('/')->assertSee('id="testimoni"', false)->assertSee('id="angka"', false)->assertSee('Anak saya senang');
+    $this->get('/')->assertSee('id="testimoni"', false)->assertSee('Anak saya senang');
 });
 
 test('item tersembunyi tidak tampil', function () {
@@ -132,4 +131,120 @@ test('beranda dengan semua bagian terisi tampil tanpa error di kedua bahasa', fu
     }
     $this->get('/')->assertSee('id="kursus"', false)->assertSee('id="metode"', false)->assertSee('id="prestasi"', false)
         ->assertSee('id="mitra"', false)->assertSee('id="lokasi"', false)->assertSee('data-pulau="peta"', false);
+});
+
+test('footer memuat QR WhatsApp hanya bila nomor diisi', function () {
+    $this->get('/')->assertSee('data-qr="https://wa.me/6281234567890?text=Halo"', false);
+    Pengaturan::simpan(['wa_nomor' => '']);
+    $this->get('/')->assertDontSee('data-qr', false);
+});
+
+test('keunggulan tanpa foto memakai nomor urut, dengan foto memakai gambarnya', function () {
+    \App\Models\Situs\Keunggulan::create(['judul_id' => 'Belajar sambil merakit', 'tampil' => true]);
+    $this->get('/')->assertSee('Belajar sambil merakit')->assertDontSee('konten/foto-uji.webp', false);
+    \App\Models\Situs\Keunggulan::create(['judul_id' => 'Kelas kecil', 'gambar' => 'konten/foto-uji.webp', 'tampil' => true]);
+    \App\Support\KontenSitus::lupakanCache();
+    $this->get('/')->assertSee('konten/foto-uji.webp', false);
+});
+
+test('pita sekolah mitra selalu berjalan dan salinannya disembunyikan dari pembaca layar', function () {
+    \App\Models\Situs\Mitra::create(['nama' => 'SDN Uji Satu', 'tampil' => true]);
+    $html = $this->get('/')->assertSee('pita-isi', false)->getContent();
+    expect(substr_count($html, 'SDN Uji Satu'))->toBe(28)
+        ->and(substr_count($html, 'pita-salinan'))->toBe(27)
+        ->and(preg_match_all('/pita-salinan"\s+aria-hidden="true"/', $html))->toBe(27);
+});
+
+test('halaman publik tidak menautkan sistem internal, tetapi halaman login tetap bisa dibuka lewat URL', function () {
+    foreach (['/', '/en', '/kursus', '/kompetisi', '/program-sekolah', '/tentang-kami'] as $p) {
+        $this->get($p)->assertOk()->assertDontSee('/internal', false);
+    }
+    $this->get('/internal/login')->assertOk();
+});
+
+test('setiap halaman publik membawa kerangka untuk semua halaman tujuan', function () {
+    foreach (['/', '/en', '/kursus', '/kompetisi', '/program-sekolah', '/tentang-kami'] as $p) {
+        $html = $this->get($p)->assertOk()->getContent();
+        foreach (['beranda', 'kursus', 'kompetisi', 'kompetisi-detail', 'program-sekolah', 'tentang-kami'] as $h) {
+            expect($html)->toContain("<template data-kerangka=\"{$h}\">");
+        }
+    }
+});
+
+/** Potongan HTML bagian event saja (tanpa kartu pojok). */
+function bagianEvent(string $html): string
+{
+    preg_match('#<section id="event".*?</section>#s', $html, $m);
+
+    return $m[0] ?? '';
+}
+
+test('event terdekat tampil lebih dulu', function () {
+    Event::create(['nama_id' => 'Pameran Robot', 'tanggal_mulai' => today()->addMonth()]);
+    Event::create(['nama_id' => 'Lomba Robot', 'tanggal_mulai' => today()->addDay()]);
+    expect(bagianEvent($this->get('/')->assertOk()->getContent()))->toMatch('/Lomba Robot.*Event berikutnya.*Pameran Robot/s');
+});
+
+test('event tampil sampai hari terakhirnya', function () {
+    Event::create(['nama_id' => 'Event Hari Ini', 'tanggal_mulai' => today()]);
+    Event::create(['nama_id' => 'Event Tiga Hari', 'tanggal_mulai' => today()->subDays(2), 'tanggal_selesai' => today()]);
+    Event::create(['nama_id' => 'Event Kemarin', 'tanggal_mulai' => today()->subDay()]);
+    $this->get('/')->assertSee('Event Hari Ini')->assertSee('Event Tiga Hari')->assertDontSee('Event Kemarin');
+});
+
+test('event hilang setelah lewat walau cache halaman masih berlaku', function () {
+    $this->travelTo(today()->setTime(23, 0));
+    Event::create(['nama_id' => 'Lomba Robot', 'tanggal_mulai' => today()]);
+    $this->get('/')->assertSee('Lomba Robot');
+    $this->travel(2)->hours();
+    expect(cache()->has('situs.beranda.id'))->toBeTrue();
+    $this->get('/')->assertOk()->assertDontSee('Lomba Robot');
+});
+
+test('cache beranda dari versi lama tanpa event tidak merusak halaman', function () {
+    $this->get('/')->assertOk();
+    $lama = cache()->get('situs.beranda.id');
+    expect($lama)->toHaveKey('event');
+    cache()->put('situs.beranda.id', \Illuminate\Support\Arr::except($lama, 'event'), 600);
+    $this->get('/')->assertOk()->assertDontSee('id="event"', false);
+});
+
+test('tombol daftar event membuka WhatsApp dengan nama event', function () {
+    Event::create(['nama_id' => 'Lomba Robot', 'nama_en' => 'Robot Contest', 'tanggal_mulai' => today()->addDay()]);
+    $this->get('/')->assertSee('https://wa.me/6281234567890?text=' . urlencode('Halo MyRobo, saya ingin mendaftar event Lomba Robot.'), false);
+    $this->get('/en')->assertSee(urlencode('Hi MyRobo, I would like to register for Robot Contest.'), false);
+});
+
+test('tanpa nomor WA event tetap tampil tanpa tombol daftar', function () {
+    Pengaturan::simpan(['wa_nomor' => '']);
+    Event::create(['nama_id' => 'Lomba Robot', 'tanggal_mulai' => today()->addDay()]);
+    $this->get('/')->assertSee('Lomba Robot')->assertDontSee('wa.me', false)->assertDontSee('Daftar lewat WhatsApp');
+});
+
+test('event tanpa poster, lokasi, dan keterangan tetap tampil', function () {
+    Event::create(['nama_id' => 'Lomba Robot', 'tanggal_mulai' => today()->addDay()]);
+    expect(bagianEvent($this->get('/')->getContent()))->toContain('Lomba Robot')->not->toContain('<img');
+    Event::sole()->update(['poster' => 'situs/poster/uji.webp']);
+    expect(bagianEvent($this->get('/')->getContent()))->toContain('situs/poster/uji.webp');
+});
+
+test('tanpa event, bagian dan kartunya tidak dirender', function () {
+    Event::create(['nama_id' => 'Rahasia', 'tanggal_mulai' => today()->addDay(), 'tampil' => false]);
+    $this->get('/')->assertDontSee('id="event"', false)->assertDontSee('data-kartu-event', false)->assertDontSee('Rahasia');
+});
+
+test('kartu pojok hanya untuk event terdekat dan hanya di beranda', function () {
+    Event::create(['nama_id' => 'Pameran Robot', 'tanggal_mulai' => today()->addMonth()]);
+    $dekat = Event::create(['nama_id' => 'Lomba Robot', 'tanggal_mulai' => today()->addDay()]);
+    $html = $this->get('/')->getContent();
+    expect(substr_count($html, 'data-kartu-event='))->toBe(1)
+        ->and($html)->toMatch('/<aside[^>]*data-kartu-event="' . $dekat->id . '-' . today()->addDay()->format('Ymd') . '"[^>]*\shidden/')
+        ->and(strpos($html, 'data-kartu-event='))->toBeLessThan(strpos($html, '<section id="event"'));
+    $this->get('/kursus')->assertDontSee('data-kartu-event', false);
+});
+
+test('bagian angka sudah dihapus dari beranda dan panel', function () {
+    \Illuminate\Support\Facades\DB::table('situs_angka')->insert(['label_id' => 'Siswa aktif', 'nilai' => '120', 'tampil' => true]);
+    $this->get('/')->assertOk()->assertDontSee('id="angka"', false)->assertDontSee('Siswa aktif');
+    expect(\App\Support\JenisKonten::semua())->not->toHaveKey('angka');
 });

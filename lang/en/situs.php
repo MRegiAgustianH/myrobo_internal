@@ -31,7 +31,6 @@ return [
         'maskot' => 'MyRobo robot mascot',
     ],
     'bagian' => [
-        'angka' => 'MyRobo in numbers',
         'keunggulan' => 'Why MyRobo',
         'kursus' => 'Course levels',
         'kursus_sub' => 'Each child moves up a level when they are ready.',
@@ -50,6 +49,15 @@ return [
         'buka_maps' => 'Open in Google Maps',
         'testimoni' => 'What parents say',
         'faq' => 'Frequently asked questions',
+    ],
+    'event' => [
+        'judul' => 'Upcoming event',
+        'lain' => 'More events',
+        'daftar' => 'Register on WhatsApp',
+        'pesan' => 'Hi MyRobo, I would like to register for :nama.',
+        'lihat' => 'See event',
+        'tutup' => 'Dismiss event notice',
+        'sampai' => 'to',
     ],
     'halaman' => [
         'kursus_judul' => 'MyRobo robotics courses',
@@ -78,7 +86,7 @@ return [
         'sosial' => 'Social media',
         'lokasi' => 'Locations',
         'kontak' => 'Contact',
-        'internal' => 'Staff login',
+        'qr' => 'Scan to chat with our admin on WhatsApp',
     ],
     'seo' => [
         'judul' => 'MyRobo School of Robotics · Robotics courses for kids',

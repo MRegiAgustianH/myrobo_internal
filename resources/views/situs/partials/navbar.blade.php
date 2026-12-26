@@ -8,8 +8,10 @@
     $aktif = fn (string $nama) => request()->routeIs($nama, 'en.' . $nama, $nama . '.*', 'en.' . $nama . '.*');
     $bahasaLain = app()->getLocale() === 'en' ? 'id' : 'en';
 @endphp
-<header class="sticky top-0 z-50 bg-white border-b border-malam/10">
-    <div class="wadah flex items-center justify-between gap-2 sm:gap-4 h-16 md:h-20">
+{{-- kotak mengambang: header sendiri tembus klik, hanya kotak putihnya yang menerima pointer --}}
+<header class="navbar-mengambang sticky top-0 z-50 pointer-events-none px-3 sm:px-6 pt-3 md:pt-4">
+    <div class="pointer-events-auto mx-auto max-w-situs rounded-kartu bg-white border border-malam/10 shadow-navbar">
+    <div class="flex items-center justify-between gap-2 sm:gap-4 h-16 md:h-[72px] px-3 sm:px-5">
         <a href="{{ situs_route('situs.beranda') }}" class="shrink-0" aria-label="MyRobo School of Robotics, {{ __('situs.menu.beranda') }}">
             <img src="{{ asset('images/situs/logo-myrobo.png') }}" alt="MyRobo School of Robotics" width="447" height="154" class="h-8 min-[360px]:h-10 md:h-12 w-auto">
         </a>
@@ -19,7 +21,7 @@
                 @foreach($menu as [$nama, $label])
                 <li>
                     <a href="{{ situs_route($nama) }}" @if($aktif($nama)) aria-current="page" @endif
-                       class="inline-flex items-center min-h-[44px] px-4 rounded-tombol font-medium text-malam hover:bg-krem {{ $aktif($nama) ? 'bg-krem' : '' }}">
+                       class="inline-flex items-center min-h-[44px] px-2.5 xl:px-4 whitespace-nowrap rounded-tombol font-medium text-malam hover:bg-krem {{ $aktif($nama) ? 'bg-krem' : '' }}">
                         {{ __($label) }}
                     </a>
                 </li>
@@ -35,7 +37,7 @@
                 <span class="sr-only">, {{ __('situs.bahasa.ganti_aria') }}</span>
             </a>
             @if($waUrl)
-            <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="hidden md:inline-flex tombol-stiker !min-h-[44px] !py-2">
+            <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="hidden md:inline-flex tombol-stiker !min-h-[44px] !py-2 !px-4 xl:!px-6 whitespace-nowrap">
                 {{ __('situs.cta.gratis') }}
             </a>
             @endif
@@ -47,8 +49,8 @@
         </div>
     </div>
 
-    <div id="menu-hp" hidden class="lg:hidden border-t border-malam/10 bg-white">
-        <nav aria-label="{{ __('situs.menu.utama') }} (HP)" class="wadah py-4">
+    <div id="menu-hp" hidden class="lg:hidden border-t border-malam/10 max-h-[calc(100dvh-6rem)] overflow-y-auto">
+        <nav aria-label="{{ __('situs.menu.utama') }} (HP)" class="p-3">
             <ul class="flex flex-col gap-1">
                 @foreach($menu as [$nama, $label])
                 <li>
@@ -60,5 +62,6 @@
                 @endforeach
             </ul>
         </nav>
+    </div>
     </div>
 </header>

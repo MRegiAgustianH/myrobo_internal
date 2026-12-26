@@ -9,7 +9,8 @@ use Illuminate\Support\Str;
 
 /**
  * Menyimpan gambar konten website ke disk public, diperkecil supaya halaman ringan di HP.
- * Foto disimpan WebP; PNG (logo, biasanya transparan) tetap PNG.
+ * Foto disimpan WebP; PNG (logo, biasanya transparan) tetap PNG,
+ * kecuali $foto = true (mis. poster ekspor Canva) yang jauh lebih ringan sebagai WebP.
  */
 class GambarKonten
 {
@@ -29,7 +30,7 @@ class GambarKonten
         ];
     }
 
-    public static function simpan(UploadedFile $file, string $folder, int $lebarMaks = 1920): string
+    public static function simpan(UploadedFile $file, string $folder, int $lebarMaks = 1920, bool $foto = false): string
     {
         $sumber = @imagecreatefromstring((string) file_get_contents($file->getRealPath()));
         if ($sumber === false) {
@@ -41,7 +42,11 @@ class GambarKonten
         $png = strtolower($file->getClientOriginalExtension()) === 'png' || $file->getMimeType() === 'image/png';
         // GD di sebagian hosting dikompilasi tanpa WebP: pakai JPEG sebagai cadangan
         $webp = function_exists('imagewebp') && (imagetypes() & IMG_WEBP);
+        if ($png && $foto && $webp) {
+            imagepalettetotruecolor($sumber);   // imagewebp menolak gambar berpalet
+        }
         $gambar = self::perkecil($sumber, $lebarMaks, $png);
+        $png = $png && ! ($foto && $webp);
 
         ob_start();
         match (true) {

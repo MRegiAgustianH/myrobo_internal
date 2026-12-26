@@ -22,7 +22,9 @@ class DaftarKontenController extends Controller
         return view('konten.daftar', [
             'jenis'      => $jenis,
             'def'        => $def,
-            'items'      => $this->query($def)->orderBy('urutan')->orderBy('id')->get(),
+            'items'      => $this->query($def)
+                ->when($jenis === 'event', fn ($q) => $q->orderByDesc('tanggal_mulai'))
+                ->orderBy('urutan')->orderBy('id')->get(),
             'kolomJudul' => JenisKonten::kolomJudul($def),
         ]);
     }
@@ -96,7 +98,7 @@ class DaftarKontenController extends Controller
         foreach ($def['kolom'] as $nama => $k) {
             if ($k['tipe'] === 'gambar') {
                 if ($request->hasFile($nama)) {
-                    $data[$nama] = GambarKonten::simpan($request->file($nama), 'situs/' . $nama, $k['lebar'] ?? 1920);
+                    $data[$nama] = GambarKonten::simpan($request->file($nama), 'situs/' . $nama, $k['lebar'] ?? 1920, $k['foto'] ?? false);
                     GambarKonten::hapus($item?->{$nama});
                 }
                 continue;

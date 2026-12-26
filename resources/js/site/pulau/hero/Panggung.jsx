@@ -26,7 +26,13 @@ export default function Panggung({ gerak, onGagal, label }) {
             pewaktu.current = setTimeout(() => setAktif(false), DIAM_MS);
         };
         const gerakKursor = (e) => {
-            arah.current = { x: (e.clientX / window.innerWidth) * 2 - 1, y: (e.clientY / window.innerHeight) * 2 - 1 };
+            // arah dihitung dari letak maskot, bukan tengah layar, karena maskot berdiri di bagian bawah hero
+            const k = wadah.current.getBoundingClientRect();
+            const batas = gsap.utils.clamp(-1, 1);
+            arah.current = {
+                x: batas((e.clientX - k.left - k.width / 2) / (window.innerWidth / 2)),
+                y: batas((e.clientY - k.top - k.height * 0.4) / (window.innerHeight / 2)),
+            };
             bangun();
         };
 

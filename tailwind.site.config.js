@@ -32,6 +32,8 @@ export default {
             boxShadow: {
                 // bayangan keras "stiker" dari poster Instagram MyRobo (DESIGN.md, motif 1)
                 stiker: '0 4px 0 0 #0B2D72',
+                // satu-satunya bayangan lembut: memisahkan navbar mengambang dari bagian putih di bawahnya
+                navbar: '0 2px 10px 0 rgb(11 45 114 / 0.10)',
                 'stiker-tekan': '0 2px 0 0 #0B2D72',
             },
             maxWidth: {

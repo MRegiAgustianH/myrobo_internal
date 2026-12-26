@@ -49,12 +49,14 @@
     @include('situs.partials.footer', ['waUrl' => $waUrl])
 
     @if($waUrl)
-    {{-- tombol WhatsApp melayang khusus HP; ruang di bawah footer disisakan lewat pb-24 --}}
-    <a href="{{ $waUrl }}" target="_blank" rel="noopener" aria-label="{{ __('situs.cta.wa_aria') }}"
+    {{-- tombol WhatsApp melayang khusus HP; disembunyikan di ujung footer (tombol-wa.js) --}}
+    <a data-wa-melayang href="{{ $waUrl }}" target="_blank" rel="noopener" aria-label="{{ __('situs.cta.wa_aria') }}"
        class="md:hidden fixed bottom-4 right-4 z-40 tombol-stiker !min-h-[56px] !px-4">
         @include('situs.partials.ikon', ['nama' => 'whatsapp', 'kelas' => 'w-6 h-6'])
         <span>{{ __('situs.cta.gratis') }}</span>
     </a>
     @endif
+
+    @include('situs.partials.kerangka')
 </body>
 </html>

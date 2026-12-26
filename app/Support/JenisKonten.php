@@ -11,20 +11,26 @@ use App\Models\Situs;
  * Tipe kolom:
  *  - dwibahasa / dwibahasa_panjang : dua isian <kolom>_id (wajib bila 'wajib') dan <kolom>_en (opsional)
  *  - teks / teks_panjang / url / desimal : satu isian
- *  - gambar : unggahan, diperkecil otomatis
+ *  - tanggal : isian tanggal; 'sejak' = kolom yang tanggalnya tidak boleh didahului
+ *  - gambar : unggahan, diperkecil otomatis; 'foto' => true menyimpan PNG sebagai WebP
+ *
+ * 'urut_otomatis' : urutan tampil ditentukan data (mis. tanggal), jadi tombol naik/turun tidak ditampilkan.
  */
 class JenisKonten
 {
     public static function semua(): array
     {
         return [
-            'angka' => [
-                'model' => Situs\Angka::class, 'judul' => 'Angka', 'satuan' => 'angka',
-                'bantuan' => 'Isi hanya dengan data asli (mis. jumlah siswa dari data internal). Bagian ini tidak tampil bila kosong.',
+            'event' => [
+                'model' => Situs\Event::class, 'judul' => 'Event', 'satuan' => 'event', 'urut_otomatis' => true,
+                'bantuan' => 'Event yang akan diadakan. Yang terdekat tampil paling besar di beranda, dan hilang otomatis setelah tanggalnya lewat.',
                 'kolom' => [
-                    'label'   => ['tipe' => 'dwibahasa', 'label' => 'Label', 'wajib' => true, 'contoh' => 'Siswa aktif'],
-                    'nilai'   => ['tipe' => 'teks', 'label' => 'Nilai', 'wajib' => true, 'maks' => 20, 'contoh' => '350'],
-                    'akhiran' => ['tipe' => 'teks', 'label' => 'Akhiran', 'maks' => 10, 'contoh' => '+'],
+                    'nama'            => ['tipe' => 'dwibahasa', 'label' => 'Nama event', 'wajib' => true],
+                    'tanggal_mulai'   => ['tipe' => 'tanggal', 'label' => 'Tanggal mulai', 'wajib' => true],
+                    'tanggal_selesai' => ['tipe' => 'tanggal', 'label' => 'Tanggal selesai', 'sejak' => 'tanggal_mulai', 'bantuan' => 'Kosongkan bila hanya satu hari.'],
+                    'lokasi'          => ['tipe' => 'teks', 'label' => 'Lokasi'],
+                    'deskripsi'       => ['tipe' => 'dwibahasa_panjang', 'label' => 'Keterangan singkat'],
+                    'poster'          => ['tipe' => 'gambar', 'label' => 'Poster', 'lebar' => 1200, 'foto' => true],
                 ],
             ],
             'keunggulan' => [
@@ -126,6 +132,7 @@ class JenisKonten
                 ],
                 'gambar'  => $aturan[$nama] = ['nullable', ...GambarKonten::aturan()],
                 'url'     => $aturan[$nama] = [$wajib, 'url', 'max:500'],
+                'tanggal' => $aturan[$nama] = [$wajib, 'date_format:Y-m-d', ...(isset($k['sejak']) ? ["after_or_equal:{$k['sejak']}"] : [])],
                 'desimal' => $aturan[$nama] = [$wajib, 'numeric', 'between:' . $k['min'] . ',' . $k['max']],
                 default   => $aturan[$nama] = [$wajib, 'string', "max:$maks"],
             };

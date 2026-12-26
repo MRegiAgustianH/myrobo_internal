@@ -84,3 +84,17 @@ test('menghapus kompetisi ikut menghapus foto dan juara', function () {
     $k->delete();
     expect(KompetisiFoto::count())->toBe(0)->and(Juara::count())->toBe(0);
 });
+
+test('poster PNG disimpan sebagai WebP, termasuk PNG berpalet', function () {
+    Storage::fake('public');
+    $path = GambarKonten::simpan(UploadedFile::fake()->image('poster.png', 1600, 2000), 'poster', 1200, foto: true);
+    expect($path)->toEndWith('.webp')->and(getimagesize(Storage::disk('public')->path($path))[0])->toBe(1200);
+
+    $berkas = tempnam(sys_get_temp_dir(), 'png');
+    $palet = imagecreate(300, 400);
+    imagecolorallocate($palet, 11, 45, 114);
+    imagepng($palet, $berkas);
+    $path = GambarKonten::simpan(new UploadedFile($berkas, 'palet.png', 'image/png', null, true), 'poster', 1200, foto: true);
+    unlink($berkas);
+    expect($path)->toEndWith('.webp')->and(getimagesize(Storage::disk('public')->path($path))[0])->toBe(300);
+});

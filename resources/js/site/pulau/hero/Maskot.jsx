@@ -392,7 +392,7 @@ export default function Maskot({ arah, gulir, gerak, aktif = true }) {
         const target = gerak ? arah.current : { x: 0, y: 0 };
 
         kepala.current.rotation.y += (target.x * 0.45 - kepala.current.rotation.y) * lerp;
-        kepala.current.rotation.x += (-target.y * 0.25 - kepala.current.rotation.x) * lerp;
+        kepala.current.rotation.x += (target.y * 0.25 - kepala.current.rotation.x) * lerp;
 
         const gl = gerak ? gulir.current : 0;
         grup.current.rotation.y += (target.x * 0.15 + gl * 0.9 - grup.current.rotation.y) * lerp;

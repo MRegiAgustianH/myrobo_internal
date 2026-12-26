@@ -12,7 +12,7 @@
 <div class="wadah py-12 md:py-20 grid gap-12 lg:grid-cols-[1.4fr_1fr] items-start">
     <div>
         @if($k->sampul)
-        <img src="{{ Storage::url($k->sampul) }}" alt="{{ $k->teks('nama') }}" class="w-full rounded-kartu" loading="lazy">
+        <img src="{{ Storage::url($k->sampul) }}" alt="{{ $k->teks('nama') }}" class="w-full rounded-kartu rasio-saat-memuat" loading="lazy">
         @endif
         @if($k->teks('deskripsi'))
         <p class="mt-8 text-lg text-tinta whitespace-pre-line">{{ $k->teks('deskripsi') }}</p>

@@ -18,7 +18,8 @@
 @section('isi')
     @php $waUrl = \App\Support\KontenSitus::waUrl(); @endphp
     @include('situs.beranda.hero')
-    @includeWhen($angka->isNotEmpty(), 'situs.beranda.angka')
+    @includeWhen($event->isNotEmpty(), 'situs.partials.kartu-event', ['e' => $event->first(), 'waUrl' => $waUrl])
+    @includeWhen($event->isNotEmpty(), 'situs.beranda.event')
     @includeWhen($keunggulan->isNotEmpty(), 'situs.beranda.keunggulan')
     @includeWhen($kursus->isNotEmpty(), 'situs.beranda.kursus')
     @includeWhen($belajar->isNotEmpty(), 'situs.beranda.belajar')

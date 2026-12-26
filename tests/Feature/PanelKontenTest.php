@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Cabang;
+use App\Models\Situs\Event;
 use App\Models\Situs\Faq;
 use App\Models\Situs\Kompetisi;
 use App\Models\Situs\Kursus;
@@ -186,4 +187,72 @@ test('ringkasan panel menampilkan jumlah per jenis', function () {
 test('simpan konten tercatat di log aktivitas', function () {
     $this->actingAs($this->m)->post(route('konten.daftar.store', 'faq'), ['pertanyaan_id' => 'A', 'jawaban_id' => 'x', 'tampil' => 1]);
     expect(\App\Models\ActivityLog::where('user_id', $this->m->id)->exists())->toBeTrue();
+});
+
+test('marketing menambah event', function () {
+    $this->actingAs($this->m)->post(route('konten.daftar.store', 'event'), [
+        'nama_id' => 'Lomba Robot', 'tanggal_mulai' => '2027-01-12', 'tampil' => 1,
+        'poster' => UploadedFile::fake()->image('poster.png', 1080, 1350),
+    ])->assertSessionHasNoErrors()->assertRedirect(route('konten.daftar.index', 'event'));
+
+    $e = Event::sole();
+    expect($e->tanggal_mulai->toDateString())->toBe('2027-01-12')->and($e->tanggal_selesai)->toBeNull();
+    Storage::disk('public')->assertExists($e->poster);
+    expect($e->poster)->toEndWith('.webp');
+});
+
+test('event wajib nama dan tanggal mulai', function () {
+    $this->actingAs($this->m)->post(route('konten.daftar.store', 'event'), [])
+        ->assertSessionHasErrors(['nama_id', 'tanggal_mulai']);
+    expect(Event::count())->toBe(0);
+});
+
+test('tanggal selesai event tidak boleh sebelum tanggal mulai', function () {
+    $kirim = fn ($selesai) => $this->actingAs($this->m)->post(route('konten.daftar.store', 'event'), [
+        'nama_id' => 'Lomba', 'tanggal_mulai' => '2027-01-12', 'tanggal_selesai' => $selesai,
+    ]);
+    $kirim('2027-01-10')->assertSessionHasErrors('tanggal_selesai');
+    expect(Event::count())->toBe(0);
+    $kirim('2027-01-12')->assertSessionHasNoErrors();
+});
+
+test('form ubah event membawa tanggal yang tersimpan', function () {
+    Event::create(['nama_id' => 'Lomba', 'tanggal_mulai' => '2027-01-12']);
+    $html = $this->actingAs($this->m)->get(route('konten.daftar.index', 'event'))->assertOk()->getContent();
+    expect($html)->toContain('2027-01-12')->not->toContain('2027-01-12T')->not->toContain('2027-01-11')
+        ->toContain('type="date"');
+});
+
+test('daftar event tanpa tombol urutan dan menandai event yang sudah lewat', function () {
+    Event::create(['nama_id' => 'Nanti', 'tanggal_mulai' => today()->addDay()]);
+    $url = route('konten.daftar.index', 'event');
+    $this->actingAs($this->m)->get($url)->assertDontSee('Sudah lewat');
+    Event::create(['nama_id' => 'Kemarin', 'tanggal_mulai' => today()->subDay()]);
+    $this->actingAs($this->m)->get($url)->assertSee('Sudah lewat')
+        ->assertDontSee('Pindah naik')->assertDontSee('Pindah turun');
+});
+
+test('tanggal event ditulis lengkap di kedua bahasa', function () {
+    $satu = new Event(['tanggal_mulai' => '2027-01-12']);
+    $sama = new Event(['tanggal_mulai' => '2027-01-12', 'tanggal_selesai' => '2027-01-12']);
+    $tiga = new Event(['tanggal_mulai' => '2027-01-12', 'tanggal_selesai' => '2027-01-14']);
+    $rentang = fn ($a, $b) => (new Event(['tanggal_mulai' => $a, 'tanggal_selesai' => $b]))->tanggalTeks();
+    expect($satu->tanggalTeks())->toBe('12 Januari 2027')
+        ->and($sama->tanggalTeks())->toBe('12 Januari 2027')
+        ->and($tiga->tanggalTeks())->toBe('12 sampai 14 Januari 2027')
+        ->and($rentang('2027-01-30', '2027-02-02'))->toBe('30 Januari sampai 2 Februari 2027')
+        ->and($rentang('2026-12-31', '2027-01-01'))->toBe('31 Desember 2026 sampai 1 Januari 2027');
+    app()->setLocale('en');
+    expect($tiga->tanggalTeks())->toBe('12 to 14 January 2027');
+});
+
+test('tanggal event di panel selalu berbahasa Indonesia', function () {
+    app()->setLocale('en');
+    Event::create(['nama_id' => 'Lomba', 'tanggal_mulai' => '2027-01-12', 'tanggal_selesai' => '2027-01-14']);
+    $this->actingAs($this->m)->get(route('konten.daftar.index', 'event'))->assertSee('12 sampai 14 Januari 2027');
+});
+
+test('potongan tampilan berawalan garis bawah tidak diabaikan git', function () {
+    $hasil = \Illuminate\Support\Facades\Process::path(base_path())->run('git check-ignore resources/views/konten/_isian.blade.php');
+    expect(trim($hasil->output()))->toBe('');
 });

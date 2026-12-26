@@ -35,6 +35,7 @@ pnpm-debug.log*
 
 # Temporary & Scratch Files
 _*.php
+!/resources/views/**/_*.php
 scratch/
 
 # IDE, Editor, & OS

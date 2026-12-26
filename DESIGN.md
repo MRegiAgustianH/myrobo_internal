@@ -24,7 +24,7 @@ Semua warna diukur langsung dari file-file itu.
 |---|---|---|---|---|
 | `malam` | `#0B2D72` | latar mockup, latar banner `#00357A` | latar dominan, teks di atas krem | Biru tua adalah warna terbesar di banner dan semua poster. |
 | `krem` | `#F6E7BC` | kartu mockup | permukaan kartu, panel, footer | Pengguna memilihnya sendiri di mockup. Hangat, kontras dengan biru. |
-| `kuning` | `#F9CA39` | judul poster IG (rata-rata 4 poster) | **aksen tunggal**: tombol WhatsApp, label stiker, angka penting | Kuning dipakai poster untuk kata yang paling penting, jadi di web ia hanya menandai aksi utama. |
+| `kuning` | `#F9CA39` | judul poster IG (rata-rata 4 poster) | **aksen tunggal**: tombol WhatsApp, label stiker | Kuning dipakai poster untuk kata yang paling penting, jadi di web ia hanya menandai aksi utama. |
 
 **Pendukung** (turunan dari palet inti, bukan warna baru):
 - `langit` `#186FB1`: biru terang dari gradasi banner, hanya di latar hero, tidak untuk teks kecil.
@@ -36,7 +36,7 @@ Semua warna diukur langsung dari file-file itu.
 - oranye mata maskot `#FB873E`;
 - abu maskot `#9EA4AA` (kepala), badan bergradasi `#9C9FA4` ke `#6C8193` (makin kebiruan ke bawah, seperti banner).
 
-**Gradasi:** hanya satu, di latar hero: `malam` ke `langit`, sama seperti banner resmi (R-01: identitas merek).
+**Gradasi:** hanya dua: nama merek raksasa di footer (putih ke `kabut`) dan satu, di latar hero: `malam` ke `langit`, sama seperti banner resmi (R-01: identitas merek).
 
 ## Kontras (WCAG, diukur)
 
@@ -80,7 +80,7 @@ Semua warna diukur langsung dari file-file itu.
   - tombol dan stiker 12px;
   - gambar 12px;
   - tidak ada yang berbentuk pil kecuali penanda status kecil (R-11).
-- **Bayangan:** tidak ada bayangan lembut. Hanya bayangan stiker (lihat motif).
+- **Bayangan:** hanya bayangan stiker (lihat motif). Satu pengecualian: bayangan tipis di navbar mengambang, supaya kotak putihnya terpisah dari bagian putih di bawahnya.
 - **Glow dan glassmorphism:** tidak dipakai.
 - **Ikon:** set kecil yang digambar khusus (SVG garis 2px, sudut membulat) untuk WhatsApp, Instagram, TikTok, YouTube, Facebook, peta, jam, dan panah navigasi galeri. Ikon fitur tidak dipakai. Kartu memakai foto kegiatan atau maskot, bukan ikon generik (R-04).
 
@@ -88,22 +88,23 @@ Semua warna diukur langsung dari file-file itu.
 
 | # | Bagian | Komposisi | Alasan |
 |---|---|---|---|
-| 1 | Hero | Latar gradasi banner. Teks kiri (judul Fredoka krem, sub putih, tombol stiker kuning WhatsApp), maskot 3D kanan. Garis sirkuit hanya di sudut. Di HP maskot di atas teks dan lebih kecil. | Mengikuti banner resmi dan mockup-1. |
-| 2 | Angka | Pita krem tanpa kartu: angka besar Fredoka `malam`, label kecil, dipisah garis tipis. Hanya tampil bila diisi. | Angka adalah bukti, cukup tipografi. |
-| 3 | Kenapa Pilih Kami | Asimetris: item pertama besar dengan foto kegiatan, item lain berupa daftar bernomor di samping. | Mockup-2 memakai 4 kartu seragam, diubah atas persetujuan pengguna (R-14). |
+| 0 | Navbar | Kotak putih radius 16px yang mengambang di atas latar, tetap terlihat saat digulir. | Referensi layout pemilik (25 Des 2026). |
+| 1 | Hero | Judul Fredoka krem besar rata tengah (sampai 88px), sub dan dua tombol di bawahnya. Lalu ruang kelas robotik bergaris selebar layar dengan maskot 3D di tengah sebagai satu-satunya yang berwarna penuh. Gradasi vertikal: teks selalu di atas `malam`, `langit` hanya di area adegan. | Referensi layout pemilik. Ruang kelas menunjukkan kegiatan nyata: merakit, memprogram, piala lomba. |
+| 2 | Event | Tepat di bawah hero, hanya bila ada event mendatang. Poster utuh di kiri, nama, tanggal, lokasi, dan tombol daftar WhatsApp di kanan; event lain berupa daftar. Latar krem. Kartu kecil di pojok kiri bawah menunjuk ke bagian ini dan bisa ditutup. | Pemilik memilih ini daripada pop up yang menutupi halaman (26 Des 2026). |
+| 3 | Kenapa Pilih Kami | Kolom rata tengah tanpa bingkai kartu: foto dalam lingkaran krem (nomor bila belum ada foto), judul, teks pendek. 3 kolom di desktop, 4 kolom bila isinya tepat 4. | Referensi layout pemilik. Semua keunggulan setara, jadi ukurannya sama (R-14). |
 | 4 | Kursus | **Jalur naik**: level-level sebagai anak tangga yang naik dari kiri ke kanan, dihubungkan garis sirkuit. Memilih level membuka panel krem berisi gambar, usia, deskripsi, poin materi. | Level kursus memang berjenjang. Tab di mockup-3 dipertahankan sebagai cara memilih. |
 | 5 | Belajar Apa Saja | Deretan gambar besar dengan judul di bawah, posisi naik-turun bergantian (desktop). Di HP digeser horizontal. | Variasi dari bagian 3. Isinya visual. |
 | 6 | Metode Pembelajaran | Alur berurutan yang digambar garis sirkuit dan menyala saat discroll. Jumlah langkah mengikuti isi panel (tidak dipaksa 3). | Metode adalah proses berurutan (R-05). |
 | 7 | Prestasi | Pita `malam`: satu kompetisi utama dengan foto sampul besar, daftar juara dengan label stiker kuning. Kompetisi lain berupa kartu kecil. Tautan ke `/kompetisi`. | Gaya poster "Selamat & Sukses" di Instagram. |
-| 8 | Sekolah mitra | Pita putih, logo berjalan pelan (berhenti saat disorot atau `prefers-reduced-motion`). Tidak tepat di bawah hero. | Bukti nyata kerja sama sekolah. |
+| 8 | Sekolah mitra | Pita putih, logo selalu berjalan pelan ke kiri, diulang bila mitranya sedikit (berhenti saat disorot atau `prefers-reduced-motion`). Tidak tepat di bawah hero. | Bukti nyata kerja sama sekolah. |
 | 9 | Lokasi | Dua kolom: peta (Leaflet/OSM) dan daftar lokasi. | Orang tua mencari lokasi terdekat. |
 | 10 | Testimoni | Satu atau dua kutipan besar, tanpa avatar karangan. Hanya bila ada. | R-18. |
-| 11 | Coba Kelas Gratis | Pita krem, judul besar `malam`, tombol stiker kuning. | Mockup-5. |
+| 11 | Coba Kelas Gratis | Pita `malam`: judul krem dan tombol stiker kiri, maskot dalam lingkaran `langit` kanan yang terpotong tepi bawah. | Referensi layout pemilik. |
 | 12 | FAQ | Akordeon krem di atas `malam` (`<details>`). Hanya bila ada. | Mockup-5. |
-| 13 | Footer | Panel krem membulat: logo, media sosial yang terisi, lokasi, kontak. Bukan 4 kolom template. | Mockup-6. |
+| 13 | Footer | Latar `malam`: logo, alamat, kode QR WhatsApp (tombol di HP), media sosial, lokasi. Ditutup tulisan `myrobo` dari logo resmi (vektor, bukan font) selebar wadah, hanya separuh atasnya yang tampil di tepi bawah halaman, gradasi putih ke `kabut`. | Referensi layout pemilik. Putih senada dengan alas logo dan QR di atasnya; kuning tetap khusus untuk tombol. |
 
 **Halaman detail** (`/kursus`, `/kompetisi`, `/kompetisi/{slug}`, `/program-sekolah`, `/tentang-kami`) memakai komponen yang sama:
-- kepala halaman pendek berlatar `malam` dengan garis sirkuit;
+- kepala halaman pendek berlatar banner resmi yang agak diburamkan, dilapisi `malam` (lebih pekat di sisi teks), dengan garis sirkuit (permintaan pemilik, 26 Des 2026);
 - isi di atas putih/krem.
 
 ## Gerak (MOTION 3, dengan batas)
@@ -112,8 +113,9 @@ Semua warna diukur langsung dari file-file itu.
 |---|---|---|
 | Maskot 3D mengikuti kursor, antena bergoyang | Sambutan, titik fokus tunggal hero | Gambar statis. Reduced-motion: tanpa animasi. |
 | Maskot berputar dan mengecil saat hero discroll | Transisi ke isi | Tidak ada |
-| Angka berhitung naik sekali | Menarik perhatian ke bukti | Langsung angka akhir bila reduced-motion |
 | Jalur kursus dan alur metode "tergambar" saat discroll (dipin di desktop) | Menunjukkan urutan | Tergambar penuh tanpa pin |
+| Kerangka berkilau (skeleton) saat pindah halaman lebih dari 150 md dan saat foto dimuat | Menunjukkan halaman sedang dibuka | Reduced-motion: kerangka diam |
+| Kartu event naik pelan 4 detik setelah beranda dibuka | Memberi tahu ada event tanpa menutupi halaman | Langsung tampil bila reduced-motion |
 | Logo mitra berjalan | Menunjukkan jumlah mitra tanpa memakan tempat | Diam, bisa digeser |
 
 - Tidak ada fade-up massal di setiap elemen, dan tidak ada animasi loop tanpa pemicu selain antena maskot yang halus (R-19).

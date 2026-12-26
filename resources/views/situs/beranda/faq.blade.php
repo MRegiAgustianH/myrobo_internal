@@ -1,4 +1,4 @@
-<section id="faq" class="bg-malam" aria-labelledby="judul-faq">
+<section id="faq" class="bg-malam border-t-2 border-krem/20" aria-labelledby="judul-faq">
     <div class="wadah py-16 md:py-24 max-w-3xl">
         <h2 id="judul-faq" class="text-krem font-bold text-3xl md:text-5xl text-center">{{ __('situs.bagian.faq') }}</h2>
         <div class="mt-10 space-y-3">

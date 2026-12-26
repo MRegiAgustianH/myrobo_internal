@@ -1,5 +1,5 @@
-{{-- Kepala halaman detail: pendek, biru tua, dengan garis sirkuit (DESIGN.md: halaman detail) --}}
-<section class="bg-malam text-white" aria-labelledby="judul-halaman">
+{{-- Kepala halaman detail: pendek, berlatar banner resmi yang diburamkan, dengan garis sirkuit (DESIGN.md: halaman detail) --}}
+<section class="di-bawah-navbar latar-banner text-white" aria-labelledby="judul-halaman">
     <div class="wadah pt-10 pb-12 md:pt-16 md:pb-16">
         @isset($kembali)
         <a href="{{ $kembali[0] }}" class="inline-flex items-center gap-1 min-h-[44px] text-kabut hover:text-white">

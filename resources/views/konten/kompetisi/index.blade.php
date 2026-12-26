@@ -13,10 +13,10 @@ Konten Website · Kompetisi & Prestasi
 @include('konten._flash')
 
 <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
-    <p class="text-sm text-gray-700 max-w-2xl">
+    <!-- <p class="text-sm text-gray-700 max-w-2xl">
         Setiap kompetisi punya halaman sendiri di website berisi galeri foto dan daftar juara.
         Centang "Tampil di beranda" untuk menampilkannya di bagian prestasi terbaru.
-    </p>
+    </p> -->
     @if(user_can('konten-website', 'create'))
     <a href="{{ route('konten.kompetisi.create') }}"
        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-900 hover:bg-gray-800 text-white text-sm font-medium">

@@ -10,7 +10,7 @@
 @tailwind utilities;
 
 @layer base {
-    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    html { scroll-behavior: smooth; scroll-padding-top: 6.5rem; -webkit-text-size-adjust: 100%; }
     body { @apply bg-white text-tinta font-sans antialiased; }
     h1, h2, h3 { @apply font-judul; }
     /* fokus keyboard yang jelas di atas latar terang maupun biru tua */
@@ -43,6 +43,26 @@
 
     .wadah { @apply mx-auto w-full max-w-situs px-5 sm:px-8; }
 
+    /* Navbar mengambang di atas latar bagian pertama: tinggi header (jarak + kotak) ditarik kembali
+       dengan margin negatif, lalu bagian pertama menambah padding setinggi itu. */
+    .navbar-mengambang { --tinggi-navbar: 78px; height: var(--tinggi-navbar); margin-bottom: calc(var(--tinggi-navbar) * -1); }
+    .di-bawah-navbar { padding-top: 78px; }
+    @screen md {
+        .navbar-mengambang { --tinggi-navbar: 90px; }
+        .di-bawah-navbar { padding-top: 90px; }
+    }
+
+    /* Kepala halaman menu: banner resmi yang sudah diburamkan di berkasnya (tanpa filter CSS, ringan di HP).
+       Lapisan malam lebih pekat di sisi teks supaya judul tetap terbaca di atas logo putih banner. */
+    .latar-banner {
+        --lapis: rgb(11 45 114 / 0.86), rgb(11 45 114 / 0.86);
+        background: linear-gradient(90deg, var(--lapis)),
+                    url('../images/situs/banner-buram.webp') center 45% / cover no-repeat #0B2D72;
+    }
+    @screen xl {
+        .latar-banner { --lapis: rgb(11 45 114 / 0.88), rgb(11 45 114 / 0.80) 70%, rgb(11 45 114 / 0.35); }
+    }
+
     /* Garis sirkuit: garis tipis cyan dengan titik di ujung (DESIGN.md, motif 2) */
     .garis-sirkuit { @apply relative h-[2px] bg-sirkuit/70; }
     .garis-sirkuit::before, .garis-sirkuit::after {
@@ -54,10 +74,12 @@
 
 /* Pita logo sekolah mitra berjalan pelan; berhenti saat disorot atau difokus */
 @layer components {
+    .pita-berjalan { overflow: hidden; }
     .pita-isi { animation: pita-geser 40s linear infinite; }
     .pita-berjalan:hover .pita-isi, .pita-berjalan:focus-within .pita-isi { animation-play-state: paused; }
     @media (prefers-reduced-motion: reduce) {
         .pita-isi { animation: none; }
+        .pita-salinan { display: none !important; }   /* mengalahkan utility flex */
         .pita-berjalan { overflow-x: auto; }
     }
 }
@@ -73,7 +95,26 @@
 @layer components {
     .anak-tangga { animation: naik-tangga 0.5s ease-out both; }
 }
+/* Kartu event di pojok beranda: naik pelan sekali saat muncul (kartu-event.js) */
+@layer components {
+    .kartu-event:not([hidden]) { animation: naik-tangga 0.35s ease-out both; }
+}
 @keyframes naik-tangga { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 
 /* Leaflet: kontrol dan atribusi mengikuti font situs */
 .leaflet-container { font-family: Poppins, ui-sans-serif, system-ui, sans-serif; }
+
+/* Kerangka saat menunggu halaman atau foto (kerangka.js). Di bawah navbar (z-50) supaya menu tetap terlihat. */
+@layer components {
+    .kerangka { @apply fixed inset-0 z-40 overflow-hidden bg-white; }
+    .tulang, .gambar-memuat {
+        --dasar: rgb(11 45 114 / 0.10); --kilau: rgb(11 45 114 / 0.04);
+        background: linear-gradient(100deg, var(--dasar) 35%, var(--kilau) 50%, var(--dasar) 65%) 0 0 / 250% 100%;
+        animation: kilau-kerangka 1.4s linear infinite;
+    }
+    .tulang { @apply rounded-tombol; }
+    .tulang-gelap .tulang, .bg-malam .gambar-memuat { --dasar: rgb(255 255 255 / 0.14); --kilau: rgb(255 255 255 / 0.26); }
+    .gambar-memuat { min-width: 3.5rem; }
+    .gambar-memuat.rasio-saat-memuat { aspect-ratio: 4 / 3; }
+}
+@keyframes kilau-kerangka { from { background-position: 125% 0; } to { background-position: -40% 0; } }

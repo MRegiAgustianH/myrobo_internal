@@ -15,8 +15,8 @@ class SitusController extends Controller
 {
     public function beranda()
     {
-        return view('situs.beranda', $this->data('situs.beranda', fn () => [
-            'angka'      => Situs\Angka::tampil()->get(),
+        $data = $this->data('situs.beranda', fn () => [
+            'event'      => Situs\Event::tampil()->reorder()->orderBy('tanggal_mulai')->orderBy('id')->get(),
             'keunggulan' => Situs\Keunggulan::tampil()->get(),
             'kursus'     => Situs\Kursus::tampil()->get(),
             'belajar'    => Situs\Materi::tampil()->where('jenis', 'belajar')->get(),
@@ -27,7 +27,12 @@ class SitusController extends Controller
             'lokasi'     => Situs\Lokasi::tampil()->get(),
             'testimoni'  => Situs\Testimoni::tampil()->get(),
             'faq'        => Situs\Faq::tampil()->get(),
-        ]));
+        ]);
+
+        // Disaring di luar cache supaya event yang lewat langsung hilang. Cache dari versi sebelum ada event belum punya kuncinya.
+        $data['event'] = collect($data['event'] ?? [])->filter->akanDatang()->values();
+
+        return view('situs.beranda', $data);
     }
 
     public function kursus()

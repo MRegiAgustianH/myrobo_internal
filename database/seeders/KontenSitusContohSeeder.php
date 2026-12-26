@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Situs\Angka;
 use App\Models\Situs\Faq;
 use App\Models\Situs\Keunggulan;
 use App\Models\Situs\Kompetisi;
@@ -40,10 +39,6 @@ class KontenSitusContohSeeder extends Seeder
             'instagram'     => 'https://www.instagram.com/myrobo_official',
             'alamat'        => '[CONTOH] Alamat kantor MyRobo',
         ]);
-
-        foreach ([['Siswa aktif', 'Active students'], ['Sekolah mitra', 'Partner schools'], ['Juara kompetisi', 'Competition winners']] as $i => [$id, $en]) {
-            Angka::create(['label_id' => "[CONTOH] $id", 'label_en' => "[SAMPLE] $en", 'nilai' => '0', 'akhiran' => '+', 'urutan' => $i]);
-        }
 
         foreach (['Belajar sambil merakit', 'Instruktur mendampingi', 'Jalur sampai kompetisi', 'Kelas kecil'] as $i => $judul) {
             Keunggulan::create(['judul_id' => "[CONTOH] $judul", 'deskripsi_id' => '[CONTOH] Deskripsi singkat keunggulan ini.', 'urutan' => $i]);

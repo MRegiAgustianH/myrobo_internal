@@ -42,7 +42,7 @@ export default function JalurKursus({ kursus = [], label = {} }) {
             <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${aktif}`} tabIndex={0}
                  className="mt-8 rounded-kartu bg-krem text-malam overflow-hidden grid md:grid-cols-2">
                 {k.gambar
-                    ? <img src={k.gambar} alt={k.nama} className="w-full h-full min-h-[220px] max-h-[380px] object-cover" loading="lazy" />
+                    ? <img src={k.gambar} alt={k.nama} className="gambar-memuat w-full h-full min-h-[220px] max-h-[380px] object-cover" loading="lazy" />
                     : null}
                 <div className={`p-6 md:p-8 ${k.gambar ? '' : 'md:col-span-2'}`}>
                     <h3 className="font-judul font-bold text-2xl md:text-3xl">{k.nama}</h3>

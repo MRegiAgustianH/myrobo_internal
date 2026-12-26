@@ -14,7 +14,8 @@ class KontenSitus
     /** Kunci cache tanpa bahasa. */
     public const CACHE_LAIN = ['situs.footer-lokasi'];
 
-    public static function waUrl(?string $locale = null): ?string
+    /** $pesan menggantikan pesan bawaan dari Pengaturan. */
+    public static function waUrl(?string $locale = null, ?string $pesan = null): ?string
     {
         $digit = preg_replace('/\D+/', '', (string) Pengaturan::ambil('wa_nomor'));
         if ($digit === '') {
@@ -26,7 +27,7 @@ class KontenSitus
             $digit = '62' . substr($digit, 1);
         }
 
-        $pesan = Pengaturan::teks('wa_pesan', $locale);
+        $pesan ??= Pengaturan::teks('wa_pesan', $locale);
 
         return 'https://wa.me/' . $digit . ($pesan ? '?text=' . urlencode($pesan) : '');
     }

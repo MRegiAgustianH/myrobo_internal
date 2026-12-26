@@ -33,12 +33,14 @@ Konten Website · {{ $def['judul'] }}
                 $asli = substr($kol, 0, -4);
                 $d[$kol] = $item->{$asli} ? \Illuminate\Support\Facades\Storage::url($item->{$asli}) : null;
             } else {
-                $d[$kol] = $item->{$kol} ?? '';
+                $nilai = $item->{$kol};
+                $d[$kol] = $nilai instanceof \DateTimeInterface ? $nilai->format('Y-m-d') : ($nilai ?? '');
             }
         }
         return $d;
     };
     $ids = $items->pluck('id')->all();
+    $bisaDiurutkan = ! ($def['urut_otomatis'] ?? false);
 @endphp
 
 <div x-data="formKonten(@js($kosong), @js($awal), @js($errors->any()))">
@@ -66,7 +68,7 @@ Konten Website · {{ $def['judul'] }}
     <table class="w-full text-sm">
         <thead class="bg-gray-50 text-gray-600 text-left">
             <tr>
-                <th class="px-4 py-3 w-24">Urutan</th>
+                @if($bisaDiurutkan)<th class="px-4 py-3 w-24">Urutan</th>@endif
                 @if($kolomGambar)<th class="px-4 py-3 w-20">Gambar</th>@endif
                 <th class="px-4 py-3">{{ $def['kolom'][array_key_first($def['kolom'])]['label'] }}</th>
                 <th class="px-4 py-3 w-28">Status</th>
@@ -76,6 +78,7 @@ Konten Website · {{ $def['judul'] }}
         <tbody class="divide-y divide-gray-100">
         @forelse($items as $i => $item)
             <tr class="align-top hover:bg-gray-50">
+                @if($bisaDiurutkan)
                 <td class="px-4 py-3 whitespace-nowrap">
                     @if($bolehUbah)
                     <div class="flex items-center gap-1">
@@ -99,6 +102,7 @@ Konten Website · {{ $def['judul'] }}
                     {{ $i + 1 }}
                     @endif
                 </td>
+                @endif
                 @if($kolomGambar)
                 <td class="px-4 py-3">
                     @php $g = $item->{$kolomGambar[0]}; @endphp
@@ -111,12 +115,15 @@ Konten Website · {{ $def['judul'] }}
                 @endif
                 <td class="px-4 py-3">
                     <div class="font-medium text-gray-900">
-                        {{ $item->{$kolomJudul} }}{{ $jenis === 'angka' ? ': ' . $item->nilai . $item->akhiran : '' }}
+                        {{ $item->{$kolomJudul} }}
                     </div>
                     @php
                         $kolomDwi = array_keys(array_filter($def['kolom'], fn ($k) => str_starts_with($k['tipe'], 'dwibahasa')));
                         $enKosong = collect($kolomDwi)->filter(fn ($k) => filled($item->{"{$k}_id"}) && blank($item->{"{$k}_en"}))->isNotEmpty();
                     @endphp
+                    @if($jenis === 'event')
+                    <div class="text-gray-600 mt-0.5">{{ $item->tanggalTeks('id') }}</div>
+                    @endif
                     @if($enKosong)
                     <div class="text-xs text-gray-500 mt-0.5">English belum diisi (memakai teks Indonesia)</div>
                     @endif
@@ -125,6 +132,9 @@ Konten Website · {{ $def['judul'] }}
                     <span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium {{ $item->tampil ? 'bg-green-50 text-green-800' : 'bg-gray-100 text-gray-700' }}">
                         {{ $item->tampil ? 'Tampil' : 'Disembunyikan' }}
                     </span>
+                    @if($jenis === 'event' && ! $item->akanDatang())
+                    <div class="text-xs text-gray-600 mt-1">Sudah lewat</div>
+                    @endif
                 </td>
                 @if($bolehUbah || $bolehHapus)
                 <td class="px-4 py-3 text-right whitespace-nowrap">
