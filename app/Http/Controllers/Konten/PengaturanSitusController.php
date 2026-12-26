@@ -23,23 +23,32 @@ class PengaturanSitusController extends Controller
         $panjang = ['nullable', 'string', 'max:1000'];
         $url = ['nullable', 'url', 'max:255'];
 
+        $pendek = ['nullable', 'string', 'max:30'];
+
         $data = $request->validate([
             // angka, spasi, tanda hubung, dan + di depan (mis. 0812-3456-7890 atau +62 812 3456 7890)
             'wa_nomor'         => ['nullable', 'regex:/^\+?[0-9][0-9\s\-]{7,18}$/'],
             'wa_pesan_id'      => $panjang, 'wa_pesan_en' => $panjang,
             'hero_judul_id'    => $teks, 'hero_judul_en' => $teks,
             'hero_sub_id'      => $panjang, 'hero_sub_en' => $panjang,
-            'hero_cta_id'      => ['nullable', 'string', 'max:40'], 'hero_cta_en' => ['nullable', 'string', 'max:40'],
+            'hero_cta_id'      => $pendek, 'hero_cta_en' => $pendek,
+            'hero_info_1_id'   => $pendek, 'hero_info_1_en' => $pendek, 'hero_info_2_id' => $pendek, 'hero_info_2_en' => $pendek,
+            'hero_info_3_id'   => $pendek, 'hero_info_3_en' => $pendek, 'hero_info_4_id' => $pendek, 'hero_info_4_en' => $pendek,
+            'hero_slogan_id'   => ['nullable', 'string', 'max:60'], 'hero_slogan_en' => ['nullable', 'string', 'max:60'],
+            'tentang_id'       => ['nullable', 'string', 'max:300'], 'tentang_en' => ['nullable', 'string', 'max:300'],
+            'penutup_judul_id' => ['nullable', 'string', 'max:80'], 'penutup_judul_en' => ['nullable', 'string', 'max:80'],
+            'penutup_teks_id'  => ['nullable', 'string', 'max:300'], 'penutup_teks_en' => ['nullable', 'string', 'max:300'],
             'instagram'        => $url, 'tiktok' => $url, 'youtube' => $url, 'facebook' => $url,
             'email'            => ['nullable', 'email:filter', 'not_regex:/[<>"\']/', 'max:255'],
             'alamat'           => $panjang,
             'seo_judul_id'     => ['nullable', 'string', 'max:70'], 'seo_judul_en' => ['nullable', 'string', 'max:70'],
             'seo_deskripsi_id' => ['nullable', 'string', 'max:170'], 'seo_deskripsi_en' => ['nullable', 'string', 'max:170'],
             'og_gambar'        => ['nullable', ...GambarKonten::aturan()],
-        ], ['wa_nomor.regex' => 'Nomor WhatsApp hanya boleh berisi angka, spasi, tanda hubung, dan + di depan.', 'email.not_regex' => 'Format email tidak valid.'] + GambarKonten::pesan('og_gambar'), [
+        ], ['wa_nomor.regex' => 'Nomor WhatsApp hanya boleh berisi angka, spasi, tanda hubung, dan + di depan.', 'email.not_regex' => 'Format email tidak valid.',
+            'max' => ':attribute maksimal :max huruf.', 'url' => ':attribute harus berupa link lengkap, diawali https://.', 'email' => 'Format email tidak valid.'] + GambarKonten::pesan('og_gambar'), [
             'wa_nomor' => 'Nomor WhatsApp', 'instagram' => 'Link Instagram', 'tiktok' => 'Link TikTok',
             'youtube' => 'Link YouTube', 'facebook' => 'Link Facebook', 'og_gambar' => 'Gambar pratinjau link',
-        ]);
+        ] + $this->namaIsian());
 
         unset($data['og_gambar']);
         if ($request->hasFile('og_gambar')) {
@@ -53,5 +62,21 @@ class PengaturanSitusController extends Controller
         ActivityLog::catat('konten', 'mengubah', 'Mengubah pengaturan website');
 
         return redirect()->route('konten.pengaturan.edit')->with('success', 'Pengaturan website disimpan.');
+    }
+
+    /** Nama isian dua bahasa untuk pesan kesalahan. */
+    private function namaIsian(): array
+    {
+        $nama = [
+            'wa_pesan' => 'Pesan pembuka WhatsApp', 'hero_judul' => 'Judul utama', 'hero_sub' => 'Kalimat pendukung',
+            'hero_cta' => 'Teks tombol coba kelas', 'hero_slogan' => 'Slogan', 'tentang' => 'Kalimat tentang MyRobo',
+            'penutup_judul' => 'Judul ajakan penutup', 'penutup_teks' => 'Kalimat ajakan penutup',
+            'seo_judul' => 'Judul Google', 'seo_deskripsi' => 'Deskripsi Google',
+        ];
+        foreach (array_keys(__('situs.hero.info', [], 'id')) as $i => $label) {
+            $nama['hero_info_' . ($i + 1)] = "Info kecil \"{$label}\"";
+        }
+
+        return collect($nama)->flatMap(fn ($n, $k) => ["{$k}_id" => "{$n} (Indonesia)", "{$k}_en" => "{$n} (English)"])->all();
     }
 }

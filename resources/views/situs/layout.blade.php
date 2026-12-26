@@ -4,9 +4,9 @@
     $bahasa = app()->getLocale();
     $waUrl = KontenSitus::waUrl();
     $judulHalaman = trim($__env->yieldContent('judul'));
-    $judulSitus = Pengaturan::teks('seo_judul', $bahasa, __('situs.seo.judul'));
+    $judulSitus = Pengaturan::tampil('seo_judul', $bahasa);
     $judulLengkap = $judulHalaman ? $judulHalaman . ' · MyRobo' : $judulSitus;
-    $deskripsi = trim($__env->yieldContent('deskripsi')) ?: Pengaturan::teks('seo_deskripsi', $bahasa, __('situs.seo.deskripsi'));
+    $deskripsi = trim($__env->yieldContent('deskripsi')) ?: Pengaturan::tampil('seo_deskripsi', $bahasa);
     $ogGambar = Pengaturan::ambil('og_gambar') ? asset('storage/' . Pengaturan::ambil('og_gambar')) : asset('images/situs/og-default.jpg');
 @endphp
 <!DOCTYPE html>
@@ -53,9 +53,9 @@
 
     @if($waUrl)
     {{-- tombol WhatsApp melayang khusus HP; disembunyikan di ujung footer (tombol-wa.js) --}}
-    <a data-wa-melayang href="{{ $waUrl }}" target="_blank" rel="noopener" aria-label="{{ __('situs.cta.wa_aria') }}"
+    <a data-wa-melayang href="{{ $waUrl }}" target="_blank" rel="noopener" aria-label="{{ Pengaturan::tampil('hero_cta') }}, WhatsApp"
        class="md:hidden fixed bottom-4 right-4 z-40 tombol">
-        <span>{{ __('situs.cta.gratis') }}</span>
+        <span>{{ Pengaturan::tampil('hero_cta') }}</span>
         <span class="tombol__ikon">@include('situs.partials.ikon', ['nama' => 'whatsapp'])</span>
     </a>
     @endif

@@ -1,8 +1,8 @@
 @php
     use App\Models\Situs\Pengaturan;
-    $judul = Pengaturan::teks('hero_judul', null, __('situs.hero.judul'));
-    $sub = Pengaturan::teks('hero_sub', null, __('situs.hero.sub'));
-    $cta = Pengaturan::teks('hero_cta', null, __('situs.cta.gratis'));
+    $judul = Pengaturan::tampil('hero_judul');
+    $sub = Pengaturan::tampil('hero_sub');
+    $cta = Pengaturan::tampil('hero_cta');
 @endphp
 {{-- Poster: tulisan myrobo dan banner. Saat digulir banner membesar memenuhi layar, memburam, lalu judul dan
      tombol muncul (koreografi.js). Tanpa gerak, judul langsung tampil di atas banner buram. --}}
@@ -11,8 +11,8 @@
         <div class="hero__poster hero__atas" data-terbang="atas">
             @include('situs.partials.wordmark', ['kelas' => 'hero__merek', 'penuh' => true])
             <dl class="hero__info">
-                @foreach(__('situs.hero.info') as $kunci => $isi)
-                <div><dt>{{ $kunci }}</dt><dd>{{ $isi }}</dd></div>
+                @foreach(array_keys(__('situs.hero.info')) as $i => $label)
+                <div><dt>{{ $label }}</dt><dd>{{ Pengaturan::tampil('hero_info_' . ($i + 1)) }}</dd></div>
                 @endforeach
             </dl>
         </div>
@@ -39,7 +39,7 @@
             </div>
         </div>
         <div class="hero__poster hero__bawah" data-terbang="bawah">
-            <p class="hero__slogan">{{ __('situs.hero.slogan') }}</p>
+            <p class="hero__slogan">{{ Pengaturan::tampil('hero_slogan') }}</p>
             <svg class="hero__sirkuit" viewBox="0 0 300 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h120l8-5h70l8 5h82"/><circle cx="5" cy="7" r="4" fill="currentColor"/><circle cx="295" cy="7" r="4" fill="currentColor"/></svg>
         </div>
     </div>

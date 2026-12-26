@@ -256,3 +256,48 @@ test('potongan tampilan berawalan garis bawah tidak diabaikan git', function () 
     $hasil = \Illuminate\Support\Facades\Process::path(base_path())->run('git check-ignore resources/views/konten/_isian.blade.php');
     expect(trim($hasil->output()))->toBe('');
 });
+
+test('teks beranda baru bisa diubah dari pengaturan dan tampil di website', function () {
+    $isi = [
+        'wa_nomor' => '0812-3456-7890',
+        'hero_cta_id' => 'Daftar Coba Gratis', 'hero_slogan_id' => 'merakit sambil bermain',
+        'hero_info_1_id' => 'Usia 6 sampai 15', 'hero_info_4_id' => 'Lomba nasional',
+        'tentang_id' => 'Kalimat tentang kami yang baru.',
+        'penutup_judul_id' => 'Ayo coba, *gratis* <b>', 'penutup_teks_id' => 'Hubungi admin sekarang.',
+        'penutup_teks_en' => 'Contact our admin now.',
+    ];
+    $this->actingAs($this->m)->put(route('konten.pengaturan.update'), $isi)->assertSessionHasNoErrors();
+    $this->get(route('konten.pengaturan.edit'))->assertOk()->assertSee('merakit sambil bermain');
+
+    $html = $this->get('/')->assertOk()
+        ->assertSee('merakit sambil bermain')->assertSee('Usia 6 sampai 15')->assertSee('Lomba nasional')
+        ->assertSee('Home private') // yang tidak diisi tetap memakai teks bawaan
+        ->assertSee('Kalimat tentang kami yang baru.')
+        ->assertSee('Ayo coba, <em>gratis</em> &lt;b&gt;', false)->assertSee('Hubungi admin sekarang.')
+        ->assertDontSee('Coba Kelas Gratis')->content();
+    expect(substr_count($html, 'Daftar Coba Gratis'))->toBeGreaterThanOrEqual(4); // hero, menu, melayang, penutup
+
+    foreach (['/kursus', '/tentang-kami', '/kompetisi'] as $url) {
+        $this->get($url)->assertOk()->assertSee('Daftar Coba Gratis')->assertDontSee('Coba Kelas Gratis');
+    }
+    $this->get('/tentang-kami')->assertSee('Kalimat tentang kami yang baru.');
+    $this->get('/en')->assertOk()->assertSee('Contact our admin now.')->assertSee('merakit sambil bermain');
+});
+
+test('pengaturan kosong memakai teks bawaan dan panel menampilkannya sebagai contoh', function () {
+    $this->actingAs($this->m)->get(route('konten.pengaturan.edit'))
+        ->assertSee('placeholder="' . e(__('situs.hero.judul')) . '"', false)
+        ->assertSee('placeholder="' . e(__('situs.hero.slogan')) . '"', false);
+    $this->get('/')->assertSee(__('situs.hero.slogan'))->assertSee('Ekstrakurikuler');
+    $this->get('/en')->assertSee(__('situs.hero.slogan', [], 'en'))->assertSee('Extracurricular');
+});
+
+test('pesan kesalahan pengaturan berbahasa Indonesia dan menyebut nama isian', function () {
+    $this->actingAs($this->m)->put(route('konten.pengaturan.update'), [
+        'hero_slogan_id' => str_repeat('a', 61), 'instagram' => 'myrobo', 'email' => 'bukan email',
+    ])->assertSessionHasErrors([
+        'hero_slogan_id' => 'Slogan (Indonesia) maksimal 60 huruf.',
+        'instagram' => 'Link Instagram harus berupa link lengkap, diawali https://.',
+        'email' => 'Format email tidak valid.',
+    ]);
+});

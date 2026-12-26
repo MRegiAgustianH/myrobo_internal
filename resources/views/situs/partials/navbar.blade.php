@@ -39,7 +39,7 @@
             </a>
             @if($waUrl)
             <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="hidden md:inline-flex items-center min-h-[44px] px-5 rounded-[9px] bg-kuning border-2 border-malam text-malam font-bold whitespace-nowrap transition-colors hover:bg-malam hover:text-white">
-                {{ __('situs.cta.gratis') }}
+                {{ \App\Models\Situs\Pengaturan::tampil('hero_cta') }}
             </a>
             @endif
             <button type="button" data-menu-tombol aria-expanded="false" aria-controls="menu-hp"

@@ -8,13 +8,32 @@ Konten Website · Pengaturan
 @php
     $kelasInput = 'w-full border border-gray-300 rounded-lg px-3 py-2 focus:border-gray-900 focus:ring-gray-900';
     $nilai = fn (string $kunci) => old($kunci, $p[$kunci] ?? '');
-    $dwi = [
-        'wa_pesan'   => ['Pesan pembuka WhatsApp', 'textarea', 'Halo MyRobo, saya ingin mencoba kelas gratis untuk anak saya.'],
-        'hero_judul' => ['Judul utama beranda', 'input', ''],
-        'hero_sub'   => ['Kalimat pendukung di bawah judul', 'textarea', ''],
-        'hero_cta'   => ['Teks tombol utama', 'input', 'Coba Kelas Gratis'],
-        'seo_judul'  => ['Judul di hasil pencarian Google (maks. 70 huruf)', 'input', ''],
-        'seo_deskripsi' => ['Deskripsi di hasil pencarian Google (maks. 170 huruf)', 'textarea', ''],
+    // kunci => [label, jenis isian, batas huruf, keterangan]; urutannya mengikuti urutan tampil di beranda
+    $info = [];
+    foreach (array_keys(__('situs.hero.info', [], 'id')) as $i => $label) {
+        $info['hero_info_' . ($i + 1)] = ["Info kecil \"{$label}\"", 'input', 30, null];
+    }
+    $bagian = [
+        'hero' => ['Bagian paling atas beranda', 'Tulisan myrobo, info kecil, dan slogan langsung terlihat. Judul dan kalimat pendukung muncul setelah banner digulir.',
+            $info + [
+                'hero_slogan' => ['Slogan di bawah banner', 'input', 60, null],
+                'hero_judul'  => ['Judul utama', 'input', 255, null],
+                'hero_sub'    => ['Kalimat pendukung di bawah judul', 'textarea', 1000, null],
+            ]],
+        'tentang' => ['Tentang MyRobo', 'Kalimat besar di beranda, dipakai juga di kepala halaman Tentang Kami.',
+            ['tentang' => ['Kalimat tentang MyRobo', 'textarea', 300, null]]],
+        'penutup' => ['Ajakan penutup', 'Kartu ajakan di bagian bawah halaman. Tampil bila nomor WhatsApp sudah diisi.', [
+            'penutup_judul' => ['Judul ajakan', 'input', 80, 'Apit kata dengan tanda bintang supaya bergaya miring, mis. *gratis*.'],
+            'penutup_teks'  => ['Kalimat ajakan', 'textarea', 300, null],
+        ]],
+    ];
+    $wa = [
+        'wa_pesan' => ['Pesan pembuka chat', 'textarea', 1000, 'Tertulis otomatis di chat pengunjung, mis. Halo MyRobo, saya ingin mencoba kelas gratis untuk anak saya. Kosong = chat tanpa pesan.'],
+        'hero_cta' => ['Teks tombol coba kelas', 'input', 30, 'Berlaku untuk semua tombol coba kelas di website.'],
+    ];
+    $google = [
+        'seo_judul'     => ['Judul di hasil pencarian', 'input', 70, null],
+        'seo_deskripsi' => ['Deskripsi di hasil pencarian', 'textarea', 170, null],
     ];
 @endphp
 
@@ -31,35 +50,25 @@ Konten Website · Pengaturan
 
     <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 space-y-4" aria-labelledby="judul-wa">
         <h2 id="judul-wa" class="font-semibold text-gray-900 text-base">WhatsApp admin</h2>
-        <p class="text-gray-700">Semua tombol "Coba Kelas Gratis" di website membuka chat WhatsApp ke nomor ini. Tanpa nomor, tombolnya tidak tampil.</p>
+        <p class="text-gray-700">Semua tombol coba kelas di website membuka chat WhatsApp ke nomor ini. Tanpa nomor, tombolnya tidak tampil.</p>
         <div class="max-w-sm">
             <label for="wa_nomor" class="block font-medium text-gray-800 mb-1">Nomor WhatsApp</label>
             <input id="wa_nomor" name="wa_nomor" value="{{ $nilai('wa_nomor') }}" inputmode="tel" class="{{ $kelasInput }}" placeholder="mis. 0812-3456-7890">
         </div>
+        @include('konten._isian-dwibahasa', ['isian' => $wa])
     </section>
 
-    <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 space-y-5" aria-labelledby="judul-teks">
-        <h2 id="judul-teks" class="font-semibold text-gray-900 text-base">Teks beranda, WhatsApp, dan Google</h2>
-        @foreach($dwi as $kunci => [$label, $jenisIsian, $contoh])
-        <fieldset>
-            <legend class="font-medium text-gray-800 mb-1">{{ $label }}</legend>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                @foreach(['id' => 'Indonesia', 'en' => 'English (opsional)'] as $bahasa => $labelBahasa)
-                <div>
-                    <label for="{{ $kunci }}_{{ $bahasa }}" class="block text-xs text-gray-600 mb-1">{{ $labelBahasa }}</label>
-                    @if($jenisIsian === 'textarea')
-                    <textarea id="{{ $kunci }}_{{ $bahasa }}" name="{{ $kunci }}_{{ $bahasa }}" rows="3" class="{{ $kelasInput }}"
-                              placeholder="{{ $bahasa === 'id' ? $contoh : 'Kosong = memakai teks Indonesia' }}">{{ $nilai("{$kunci}_{$bahasa}") }}</textarea>
-                    @else
-                    <input id="{{ $kunci }}_{{ $bahasa }}" name="{{ $kunci }}_{{ $bahasa }}" value="{{ $nilai("{$kunci}_{$bahasa}") }}" class="{{ $kelasInput }}"
-                           placeholder="{{ $bahasa === 'id' ? $contoh : 'Kosong = memakai teks Indonesia' }}">
-                    @endif
-                </div>
-                @endforeach
-            </div>
-        </fieldset>
-        @endforeach
+    <p class="text-gray-700">Isian yang kosong memakai teks bawaan, yaitu tulisan abu-abu di dalam kotaknya.</p>
+
+    @foreach($bagian as $id => [$judul, $keterangan, $isian])
+    <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 space-y-5" aria-labelledby="judul-{{ $id }}">
+        <div>
+            <h2 id="judul-{{ $id }}" class="font-semibold text-gray-900 text-base">{{ $judul }}</h2>
+            <p class="text-gray-700 mt-1">{{ $keterangan }}</p>
+        </div>
+        @include('konten._isian-dwibahasa', ['isian' => $isian])
     </section>
+    @endforeach
 
     <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 space-y-4" aria-labelledby="judul-kontak">
         <h2 id="judul-kontak" class="font-semibold text-gray-900 text-base">Kontak dan media sosial</h2>
@@ -80,6 +89,11 @@ Konten Website · Pengaturan
                 <textarea id="alamat" name="alamat" rows="2" class="{{ $kelasInput }}">{{ $nilai('alamat') }}</textarea>
             </div>
         </div>
+    </section>
+
+    <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 space-y-5" aria-labelledby="judul-google">
+        <h2 id="judul-google" class="font-semibold text-gray-900 text-base">Pencarian Google</h2>
+        @include('konten._isian-dwibahasa', ['isian' => $google])
     </section>
 
     <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 space-y-3" aria-labelledby="judul-og">

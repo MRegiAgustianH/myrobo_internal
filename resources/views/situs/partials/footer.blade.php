@@ -17,7 +17,7 @@
                 </span>
                 @if($alamat)<p class="mt-5 text-kabut whitespace-pre-line max-w-sm">{{ $alamat }}</p>@endif
                 @if($waUrl)
-                @include('situs.partials.tombol', ['url' => $waUrl, 'teks' => __('situs.cta.gratis'), 'kelas' => 'mt-6 md:!hidden'])
+                @include('situs.partials.tombol', ['url' => $waUrl, 'teks' => Pengaturan::tampil('hero_cta'), 'kelas' => 'mt-6 md:!hidden'])
                 <div data-qr="{{ $waUrl }}" hidden class="mt-8">
                     <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="hidden md:inline-flex items-center gap-5 rounded-kartu">
                         <span data-qr-gambar class="block w-36 shrink-0 bg-white rounded-tombol overflow-hidden"></span>

@@ -1,6 +1,6 @@
 @extends('situs.layout')
 @section('judul', __('situs.halaman.tentang_judul'))
-@section('deskripsi', __('situs.halaman.tentang_sub'))
+@section('deskripsi', \App\Models\Situs\Pengaturan::tampil('tentang'))
 
 @section('isi')
 @php
@@ -11,7 +11,7 @@
     $banner = Vite::asset('resources/images/situs/banner-1920.webp');
     $bannerKecil = Vite::asset('resources/images/situs/banner-960.webp');
 @endphp
-@include('situs.partials.kepala-halaman', ['judul' => __('situs.halaman.tentang_judul'), 'sub' => __('situs.halaman.tentang_sub')])
+@include('situs.partials.kepala-halaman', ['judul' => __('situs.halaman.tentang_judul'), 'sub' => Pengaturan::tampil('tentang')])
 
 {{-- banner resmi terbelah tiga lalu menyatu saat digulir --}}
 <section class="bg-kertas pt-8 pb-[clamp(90px,11vw,170px)]" aria-label="MyRobo School of Robotics">

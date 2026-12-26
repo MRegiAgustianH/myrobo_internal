@@ -21,7 +21,6 @@ return [
     ],
     'cta' => [
         'gratis' => 'Coba Kelas Gratis',
-        'wa_aria' => 'Chat WhatsApp admin MyRobo untuk coba kelas gratis',
         'judul' => 'Coba kelas pertama, *gratis*',
         'teks' => 'Anak ikut satu sesi bersama instruktur MyRobo. Jadwal dan lokasi diatur lewat WhatsApp.',
     ],

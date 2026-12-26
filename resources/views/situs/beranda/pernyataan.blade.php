@@ -1,6 +1,6 @@
 <section class="pernyataan" aria-label="{{ __('situs.bagian.tentang') }}">
     <div class="wadah">
-        <p class="pernyataan__teks" data-tinta>{{ __('situs.halaman.tentang_sub') }}</p>
+        <p class="pernyataan__teks" data-tinta>{{ \App\Models\Situs\Pengaturan::tampil('tentang') }}</p>
         <div class="mt-8 md:mt-12 pt-4 border-t-2 border-malam/15">
             <a href="{{ situs_route('situs.tentang') }}" class="tautan">{{ __('situs.bagian.tentang') }}</a>
         </div>

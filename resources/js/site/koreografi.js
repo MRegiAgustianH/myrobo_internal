@@ -70,8 +70,10 @@ function hero(el) {
         .to($$('[data-terbang="bawah"]', el), { y: 50, opacity: 0, duration: 0.3 }, 0)
         .fromTo($('.hero__buram', el), { opacity: 0 }, { opacity: 1, duration: 0.24 }, 0.36)
         .fromTo(maskot, { yPercent: 70, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.36, ease: 'power3.out' }, 0.44)
-        .fromTo(isi.children, { y: 46, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26, stagger: 0.07, ease: 'power3.out' }, 0.48)
-        .to({}, { duration: 0.08 });
+        .addLabel('isi', 0.48);
+    // satu tween per elemen: dengan stagger hanya elemen pertama yang disembunyikan sebelum digulir
+    [...isi.children].forEach((e, i) => tl.fromTo(e, { y: 46, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26, ease: 'power3.out' }, `isi+=${i * 0.07}`));
+    tl.to({}, { duration: 0.08 });
     layar.classList.add('siap');
     // tombol di dalam layar bisa dicapai keyboard walau posternya belum digulir
     const buka = () => { if (tl.scrollTrigger.progress < 0.9) keY(tl.scrollTrigger.end); };

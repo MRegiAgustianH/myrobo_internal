@@ -21,7 +21,6 @@ return [
     ],
     'cta' => [
         'gratis' => 'Try a Free Class',
-        'wa_aria' => 'Chat with MyRobo admin on WhatsApp to book a free class',
         'judul' => 'Try the first class for *free*',
         'teks' => 'Your child joins one session with a MyRobo instructor. We arrange the schedule and location on WhatsApp.',
     ],

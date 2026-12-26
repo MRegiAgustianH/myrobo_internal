@@ -26,9 +26,9 @@
                 @endforeach
                 @if($waUrl)
                 <li class="kupon kupon--ajakan">
-                    <h3>{{ str_replace('*', '', __('situs.cta.judul')) }}</h3>
+                    <h3>{{ str_replace('*', '', \App\Models\Situs\Pengaturan::tampil('penutup_judul')) }}</h3>
                     <img src="{{ asset('images/situs/maskot.webp') }}" alt="" width="440" height="533" loading="lazy">
-                    @include('situs.partials.tombol', ['url' => $waUrl, 'teks' => __('situs.cta.gratis')])
+                    @include('situs.partials.tombol', ['url' => $waUrl, 'teks' => \App\Models\Situs\Pengaturan::tampil('hero_cta')])
                 </li>
                 @endif
             </ol>
