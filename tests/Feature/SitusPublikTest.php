@@ -278,7 +278,7 @@ test('semua aset yang dipanggil Blade ada di hasil build', function () {
         $this->markTestSkipped('Belum ada hasil build.');
     }
     $isi = json_decode(file_get_contents($manifest), true);
-    foreach (\Illuminate\Support\Facades\File::allFiles(resource_path('views')) as $berkas) {
+    foreach (\Illuminate\Support\Facades\File::allFiles([resource_path('views'), app_path('Support')]) as $berkas) {
         preg_match_all("/['\"](resources\/(?:css|js|images)\/[^'\"]+)['\"]/", $berkas->getContents(), $m);
         foreach ($m[1] as $aset) {
             expect(isset($isi[$aset]))->toBeTrue("{$aset} dipakai {$berkas->getFilename()} tetapi tidak ada di manifest.");

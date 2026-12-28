@@ -8,8 +8,7 @@
     $waUrl = \App\Support\KontenSitus::waUrl();
     $email = Pengaturan::ambil('email');
     $alamat = Pengaturan::ambil('alamat');
-    $banner = Vite::asset('resources/images/situs/banner-1920.webp');
-    $bannerKecil = Vite::asset('resources/images/situs/banner-960.webp');
+    ['besar' => $banner, 'kecil' => $bannerKecil] = \App\Support\KontenSitus::banner();
 @endphp
 @include('situs.partials.kepala-halaman', ['judul' => __('situs.halaman.tentang_judul'), 'sub' => Pengaturan::tampil('tentang')])
 

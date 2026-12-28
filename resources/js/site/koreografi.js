@@ -47,8 +47,9 @@ const penuh = () => { const t = window.innerWidth < 760 ? 8 : 14; return `inset(
 function hero(el) {
     const panggung = $('.hero__panggung', el), layar = $('[data-layar]', el), celah = $('[data-celah]', el);
     const banner = $('.hero__banner', el), isi = $('[data-hero-isi]', el), maskot = $('.hero__maskot', el);
-    // logo di banner berada di 40% lebar gambar; itu yang dijaga tetap di tengah
-    const geser = (lebarGambar, lebarBingkai) => Math.min(0.1 * lebarGambar, Math.max(0, (lebarGambar - lebarBingkai) / 2));
+    // titik pusat gambar (data-pusat) dijaga tetap di tengah bingkai
+    const pusat = 0.5 - Number(banner.dataset.pusat || 0.5);
+    const geser = (lebarGambar, lebarBingkai) => Math.min(pusat * lebarGambar, Math.max(0, (lebarGambar - lebarBingkai) / 2));
     const awal = () => {
         const c = letak(celah, panggung), W = banner.offsetWidth;
         const s = Math.max(c.w / W, c.h / (W / 2));

@@ -3,6 +3,7 @@
     $judul = Pengaturan::tampil('hero_judul');
     $sub = Pengaturan::tampil('hero_sub');
     $cta = Pengaturan::tampil('hero_cta');
+    $banner = \App\Support\KontenSitus::banner();
 @endphp
 {{-- Poster: tulisan myrobo dan banner. Saat digulir banner membesar memenuhi layar, memburam, lalu judul dan
      tombol muncul (koreografi.js). Tanpa gerak, judul langsung tampil di atas banner buram. --}}
@@ -21,8 +22,9 @@
             <div class="hero__celah" data-celah aria-hidden="true"></div>
         </div>
         <div class="hero__layar gelap" data-layar>
-            <img class="hero__banner" src="{{ Vite::asset('resources/images/situs/banner-1920.webp') }}"
-                 srcset="{{ Vite::asset('resources/images/situs/banner-960.webp') }} 960w, {{ Vite::asset('resources/images/situs/banner-1920.webp') }} 1920w"
+            {{-- data-pusat: letak mendatar yang dijaga di tengah bingkai; di banner bawaan logonya ada di 40% --}}
+            <img class="hero__banner" src="{{ $banner['besar'] }}" data-pusat="{{ $banner['bawaan'] ? '0.4' : '0.5' }}"
+                 srcset="{{ $banner['kecil'] }} 960w, {{ $banner['besar'] }} 1920w"
                  sizes="(max-width: 760px) 700px, 100vw" alt="MyRobo School of Robotics" width="1920" height="960" fetchpriority="high">
             <div class="hero__buram latar-banner" aria-hidden="true"></div>
             <div data-pulau="hero" class="hero__maskot">

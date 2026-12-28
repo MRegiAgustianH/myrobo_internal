@@ -18,7 +18,7 @@ class Pengaturan extends Model
         'hero_slogan_id', 'hero_slogan_en', 'tentang_id', 'tentang_en',
         'penutup_judul_id', 'penutup_judul_en', 'penutup_teks_id', 'penutup_teks_en',
         'instagram', 'tiktok', 'youtube', 'facebook', 'email', 'alamat',
-        'seo_judul_id', 'seo_judul_en', 'seo_deskripsi_id', 'seo_deskripsi_en', 'og_gambar',
+        'seo_judul_id', 'seo_judul_en', 'seo_deskripsi_id', 'seo_deskripsi_en', 'og_gambar', 'banner',
     ];
 
     /** Teks bawaan (lang/<bahasa>/situs.php) yang dipakai website selama isiannya kosong. */

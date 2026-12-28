@@ -4,6 +4,8 @@ namespace App\Support;
 
 use App\Models\Situs\Pengaturan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Vite;
 
 /** Bantuan untuk website publik: link WhatsApp dan cache halaman. */
 class KontenSitus
@@ -30,6 +32,22 @@ class KontenSitus
         $pesan ??= Pengaturan::teks('wa_pesan', $locale);
 
         return 'https://wa.me/' . $digit . ($pesan ? '?text=' . urlencode($pesan) : '');
+    }
+
+    /** URL banner website: unggahan dari Pengaturan, atau banner bawaan. 'buram' bawaan ada di site.css. */
+    public static function banner(): array
+    {
+        $path = Pengaturan::ambil('banner');
+        if ($path && Storage::disk('public')->exists($path)) {
+            return array_map(fn ($p) => asset('storage/' . $p), GambarKonten::versiBanner($path)) + ['bawaan' => false];
+        }
+
+        return [
+            'besar'  => Vite::asset('resources/images/situs/banner-1920.webp'),
+            'kecil'  => Vite::asset('resources/images/situs/banner-960.webp'),
+            'buram'  => null,
+            'bawaan' => true,
+        ];
     }
 
     public static function lupakanCache(): void

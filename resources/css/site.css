@@ -169,7 +169,7 @@
 @layer components {
     .latar-banner {
         --lapis: rgb(11 45 114 / 0.86), rgb(11 45 114 / 0.86);
-        background: linear-gradient(90deg, var(--lapis)), url('../images/situs/banner-buram.webp') center 45% / cover no-repeat #0B2D72;
+        background: linear-gradient(90deg, var(--lapis)), var(--banner-buram, url('../images/situs/banner-buram.webp')) center 45% / cover no-repeat #0B2D72;
     }
     @screen xl { .latar-banner { --lapis: rgb(11 45 114 / 0.88), rgb(11 45 114 / 0.80) 70%, rgb(11 45 114 / 0.35); } }
     .kepala-halaman { border: var(--tepi); border-radius: 20px; box-shadow: 10px 10px 0 var(--krem); padding: clamp(30px, 5.4vw, 80px) clamp(22px, 5vw, 72px); }

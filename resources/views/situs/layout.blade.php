@@ -8,6 +8,7 @@
     $judulLengkap = $judulHalaman ? $judulHalaman . ' · MyRobo' : $judulSitus;
     $deskripsi = trim($__env->yieldContent('deskripsi')) ?: Pengaturan::tampil('seo_deskripsi', $bahasa);
     $ogGambar = Pengaturan::ambil('og_gambar') ? asset('storage/' . Pengaturan::ambil('og_gambar')) : asset('images/situs/og-default.jpg');
+    $bannerBuram = KontenSitus::banner()['buram'];
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $bahasa }}">
@@ -36,6 +37,7 @@
     <script>(d=>{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion');window.batalGerak=setTimeout(()=>d.classList.remove('motion'),4000)}})(document.documentElement)</script>
     @viteReactRefresh
     @vite(['resources/css/site.css', 'resources/js/site/main.jsx'])
+    @if($bannerBuram)<style>:root { --banner-buram: url({{ $bannerBuram }}); }</style>@endif
     @stack('kepala')
 </head>
 <body class="min-h-screen flex flex-col">

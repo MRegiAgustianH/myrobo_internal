@@ -67,6 +67,66 @@ class GambarKonten
         return $path;
     }
 
+    /**
+     * Banner website: dipotong 2:1 dari tengah lalu disimpan tiga versi, <nama> (1920), <nama>-kecil (960),
+     * dan <nama>-buram (latar kepala halaman). Mengembalikan path versi 1920.
+     */
+    public static function simpanBanner(UploadedFile $file): string
+    {
+        $sumber = @imagecreatefromstring((string) file_get_contents($file->getRealPath()));
+        if ($sumber === false) {
+            throw new \InvalidArgumentException('File bukan gambar yang bisa dibaca.');
+        }
+        $sumber = self::putarSesuaiExif($sumber, $file);
+
+        $w = imagesx($sumber);
+        $h = imagesy($sumber);
+        $lebar = min($w, $h * 2);
+        $tinggi = intdiv($lebar, 2);
+        $besar = self::kanvasBanner(1920);
+        imagecopyresampled($besar, $sumber, 0, 0, intdiv($w - $lebar, 2), intdiv($h - $tinggi, 2), 1920, 960, $lebar, $tinggi);
+        imagedestroy($sumber);
+
+        $kecil = self::kanvasBanner(960);
+        imagecopyresampled($kecil, $besar, 0, 0, 0, 0, 960, 480, 1920, 960);
+
+        // diburamkan dalam ukuran kecil supaya cepat, lalu dibesarkan lagi
+        $mini = self::kanvasBanner(480);
+        imagecopyresampled($mini, $besar, 0, 0, 0, 0, 480, 240, 1920, 960);
+        for ($i = 0; $i < 8; $i++) {
+            imagefilter($mini, IMG_FILTER_GAUSSIAN_BLUR);
+        }
+        $buram = self::kanvasBanner(960);
+        imagecopyresampled($buram, $mini, 0, 0, 0, 0, 960, 480, 480, 240);
+        imagedestroy($mini);
+
+        $webp = function_exists('imagewebp') && (imagetypes() & IMG_WEBP);
+        $path = 'situs/banner/' . Str::random(32) . ($webp ? '.webp' : '.jpg');
+        foreach (array_combine(self::versiBanner($path), [$besar, $kecil, $buram]) as $tujuan => $gambar) {
+            ob_start();
+            $webp ? imagewebp($gambar, null, 82) : imagejpeg($gambar, null, 85);
+            Storage::disk('public')->put($tujuan, ob_get_clean());
+            imagedestroy($gambar);
+        }
+
+        return $path;
+    }
+
+    /** Path ketiga versi banner: besar, kecil, buram. */
+    public static function versiBanner(string $path): array
+    {
+        return ['besar' => $path, 'kecil' => preg_replace('/(\.\w+)$/', '-kecil$1', $path), 'buram' => preg_replace('/(\.\w+)$/', '-buram$1', $path)];
+    }
+
+    /** Kanvas 2:1 berwarna biru MyRobo, terlihat bila gambarnya transparan. */
+    private static function kanvasBanner(int $lebar): \GdImage
+    {
+        $kanvas = imagecreatetruecolor($lebar, intdiv($lebar, 2));
+        imagefill($kanvas, 0, 0, imagecolorallocate($kanvas, 0x0B, 0x2D, 0x72));
+
+        return $kanvas;
+    }
+
     public static function hapus(?string $path): void
     {
         if ($path) {

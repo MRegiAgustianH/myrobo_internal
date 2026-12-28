@@ -44,20 +44,34 @@ class PengaturanSitusController extends Controller
             'seo_judul_id'     => ['nullable', 'string', 'max:70'], 'seo_judul_en' => ['nullable', 'string', 'max:70'],
             'seo_deskripsi_id' => ['nullable', 'string', 'max:170'], 'seo_deskripsi_en' => ['nullable', 'string', 'max:170'],
             'og_gambar'        => ['nullable', ...GambarKonten::aturan()],
+            'banner'           => ['nullable', 'bail', ...GambarKonten::aturan(), 'dimensions:min_width=1200,min_height=600'],
+            'hapus_banner'     => ['nullable', 'boolean'],
         ], ['wa_nomor.regex' => 'Nomor WhatsApp hanya boleh berisi angka, spasi, tanda hubung, dan + di depan.', 'email.not_regex' => 'Format email tidak valid.',
-            'max' => ':attribute maksimal :max huruf.', 'url' => ':attribute harus berupa link lengkap, diawali https://.', 'email' => 'Format email tidak valid.'] + GambarKonten::pesan('og_gambar'), [
+            'max' => ':attribute maksimal :max huruf.', 'url' => ':attribute harus berupa link lengkap, diawali https://.', 'email' => 'Format email tidak valid.'] + GambarKonten::pesan('og_gambar') + GambarKonten::pesan('banner') + [
+            'banner.dimensions' => ':attribute terlalu kecil. Ukurannya minimal 1200 × 600 piksel.',
+        ], [
             'wa_nomor' => 'Nomor WhatsApp', 'instagram' => 'Link Instagram', 'tiktok' => 'Link TikTok',
-            'youtube' => 'Link YouTube', 'facebook' => 'Link Facebook', 'og_gambar' => 'Gambar pratinjau link',
+            'youtube' => 'Link YouTube', 'facebook' => 'Link Facebook', 'og_gambar' => 'Gambar pratinjau link', 'banner' => 'Gambar banner',
         ] + $this->namaIsian());
 
-        unset($data['og_gambar']);
+        unset($data['og_gambar'], $data['banner'], $data['hapus_banner']);
         if ($request->hasFile('og_gambar')) {
             GambarKonten::hapus(Pengaturan::ambil('og_gambar'));
             $data['og_gambar'] = GambarKonten::simpan($request->file('og_gambar'), 'situs/og', 1200);
         }
 
+        $bannerLama = Pengaturan::ambil('banner');
+        if ($request->hasFile('banner')) {
+            $data['banner'] = GambarKonten::simpanBanner($request->file('banner'));
+        } elseif ($request->boolean('hapus_banner')) {
+            $data['banner'] = null;
+        }
+
         // hanya kunci yang dikirim form yang diubah
         Pengaturan::simpan(array_intersect_key($data, array_flip(Pengaturan::KUNCI)));
+        if ($bannerLama && array_key_exists('banner', $data)) {
+            array_map(GambarKonten::hapus(...), GambarKonten::versiBanner($bannerLama));
+        }
         KontenSitus::lupakanCache();
         ActivityLog::catat('konten', 'mengubah', 'Mengubah pengaturan website');
 

@@ -60,6 +60,8 @@ Konten Website · Pengaturan
 
     <p class="text-gray-700">Isian yang kosong memakai teks bawaan, yaitu tulisan abu-abu di dalam kotaknya.</p>
 
+    @include('konten._banner')
+
     @foreach($bagian as $id => [$judul, $keterangan, $isian])
     <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 space-y-5" aria-labelledby="judul-{{ $id }}">
         <div>
