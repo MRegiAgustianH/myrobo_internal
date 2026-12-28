@@ -21,19 +21,28 @@ class PermissionController extends Controller
 
     public function update(Request $request)
     {
+        // 'lengkap' adalah isian terakhir di form. Tanpa penanda ini kiriman yang kosong atau terpotong
+        // terbaca sebagai "semua centang dilepas" dan menghapus izin semua role.
+        $request->validate(
+            ['lengkap' => 'required', 'izin' => 'nullable|array'],
+            ['lengkap.required' => 'Hak akses tidak disimpan karena data form tidak lengkap. Muat ulang halaman lalu coba lagi.'],
+        );
+
         $modules = array_keys(Permission::modules());
         $roles = array_keys(Permission::roles());
         $perubahan = [];
 
         foreach ($roles as $role) {
             foreach ($modules as $module) {
+                // superadmin selalu penuh; kotaknya terkunci sehingga tidak ikut terkirim
+                $izin = fn (string $aksi) => $role === 'superadmin' || $request->boolean("izin.{$role}.{$module}.can_{$aksi}");
                 $perm = Permission::updateOrCreate(
                     ['role' => $role, 'module' => $module],
                     [
-                        'can_create' => $request->boolean("{$role}.{$module}.can_create"),
-                        'can_read'   => $request->boolean("{$role}.{$module}.can_read"),
-                        'can_update' => $request->boolean("{$role}.{$module}.can_update"),
-                        'can_delete' => $request->boolean("{$role}.{$module}.can_delete"),
+                        'can_create' => $izin('create'),
+                        'can_read'   => $izin('read'),
+                        'can_update' => $izin('update'),
+                        'can_delete' => $izin('delete'),
                     ]
                 );
 

@@ -11,6 +11,9 @@ Pengaturan Hak Akses & Maintenance
     {{ session('success') }}
 </div>
 @endif
+@error('lengkap')
+<div class="mb-4 p-3 rounded-lg bg-red-50 text-red-700 border border-red-200">{{ $message }}</div>
+@enderror
 
 {{-- ================= MAINTENANCE MODE ================= --}}
 <div class="bg-white rounded-2xl shadow-sm border mb-8 overflow-hidden">
@@ -108,16 +111,16 @@ Pengaturan Hak Akses & Maintenance
                     @php $p = $perms["{$roleKey}.{$moduleKey}"] ?? null @endphp
                     @php $disabled = $roleKey === 'superadmin' @endphp
                     <td class="px-1 py-3 text-center">
-                        <input type="checkbox" name="{{ $roleKey }}.{{ $moduleKey }}.can_create" {{ $disabled || ($p?->can_create ?? false) ? 'checked' : '' }} {{ $disabled ? 'disabled' : '' }} class="rounded">
+                        <input type="checkbox" name="izin[{{ $roleKey }}][{{ $moduleKey }}][can_create]" value="1" {{ $disabled || ($p?->can_create ?? false) ? 'checked' : '' }} {{ $disabled ? 'disabled' : '' }} class="rounded">
                     </td>
                     <td class="px-1 py-3 text-center">
-                        <input type="checkbox" name="{{ $roleKey }}.{{ $moduleKey }}.can_read" {{ $disabled || ($p?->can_read ?? true) ? 'checked' : '' }} {{ $disabled ? 'disabled' : '' }} class="rounded">
+                        <input type="checkbox" name="izin[{{ $roleKey }}][{{ $moduleKey }}][can_read]" value="1" {{ $disabled || ($p?->can_read ?? false) ? 'checked' : '' }} {{ $disabled ? 'disabled' : '' }} class="rounded">
                     </td>
                     <td class="px-1 py-3 text-center">
-                        <input type="checkbox" name="{{ $roleKey }}.{{ $moduleKey }}.can_update" {{ $disabled || ($p?->can_update ?? false) ? 'checked' : '' }} {{ $disabled ? 'disabled' : '' }} class="rounded">
+                        <input type="checkbox" name="izin[{{ $roleKey }}][{{ $moduleKey }}][can_update]" value="1" {{ $disabled || ($p?->can_update ?? false) ? 'checked' : '' }} {{ $disabled ? 'disabled' : '' }} class="rounded">
                     </td>
                     <td class="px-1 py-3 text-center">
-                        <input type="checkbox" name="{{ $roleKey }}.{{ $moduleKey }}.can_delete" {{ $disabled || ($p?->can_delete ?? false) ? 'checked' : '' }} {{ $disabled ? 'disabled' : '' }} class="rounded">
+                        <input type="checkbox" name="izin[{{ $roleKey }}][{{ $moduleKey }}][can_delete]" value="1" {{ $disabled || ($p?->can_delete ?? false) ? 'checked' : '' }} {{ $disabled ? 'disabled' : '' }} class="rounded">
                     </td>
                 @endforeach
             </tr>
@@ -127,6 +130,9 @@ Pengaturan Hak Akses & Maintenance
 </div>
 
 <p class="text-xs text-gray-400 mt-2">C = Create, R = Read, U = Update, D = Delete</p>
+
+{{-- harus isian terakhir: tandanya seluruh form sampai di server --}}
+<input type="hidden" name="lengkap" value="1">
 
 <div class="mt-6 text-right">
     <button class="bg-[#8FBFC2] hover:bg-[#6FA9AD] text-white px-6 py-2.5 rounded-xl font-semibold text-sm transition shadow-sm">
